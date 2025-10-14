@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <title>Nuevo Caso</title>
+
+  <style>
+    /* Pills de pasos */
+    .stepper .step {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-weight: 600;
+      color: #6c757d;
+    }
+
+    .stepper .circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 2px solid #ced4da;
+      background: #fff;
+    }
+
+    .stepper .active .circle,
+    .stepper .done .circle {
+      border-color: #198754;
+      color: #198754;
+    }
+
+    .stepper .active {
+      color: #198754;
+    }
+
+    .stepper .done {
+      color: #198754;
+    }
+
+    .stepper .divider {
+      height: 2px;
+      background: #dee2e6;
+      /* gris */
+      width: 100px;
+      /* largo fijo de la línea */
+      margin: 0 8px;
+      /* separación mínima */
+      flex-shrink: 0;
+      /* evita que se encoja o crezca */
+    }
+
+    .stepper .done+.divider,
+    .stepper .active+.divider {
+      background: #198754;
+    }
+
+    /* Cards y botones */
+    .rounded-4 {
+      border-radius: 1rem !important;
+    }
+  </style>
+</head>
+
+<body class="bg-body-secondary">
+  {% load static %}
+  <!-- Navbar Navigation monserrat-->
+  <nav class="navbar navbar-expand-lg bg-white px-4 shadow-sm">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center" style="margin-right: -5%">
+        <img src="{% static 'logo.png' %}" alt="Logo" style="max-width:18%;">
+        <div class="text-center" style="position: relative; left: 30%;">
+          <div>
+            <h4 class="mb-0 fw-bold" style="color: rgb(27, 94, 50); letter-spacing: 1px;">
+              Nuevo Caso
+            </h4>
+            <small style="color: rgb(150, 150, 150); font-size: 0.9rem;">
+              Crear nuevo caso
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown" style="margin-right: 2%">
+      <a href="#" class="d-flex align-items-center text-secondary text-decoration-none dropdown-toggle"
+        data-bs-toggle="dropdown" aria-expanded="false">
+        <img src="{% static 'default-userImage.jpeg' %}" alt="default avatar" width="32" height="32"
+          class="rounded-circle me-2">
+        <strong>usuario</strong>
+      </a>
+      <ul class="dropdown-menu dropdown-menu-dark text-small shadow dropdown-menu-end" style="">
+        <li><a class="dropdown-item" href="">Salir</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container py-4">
+
+      <!-- Header de pasos -->
+      <div class="stepper d-flex align-items-center mb-3">
+        <div class="step active" data-step="1">
+          <div class="circle">1</div><span>Datos del caso</span>
+        </div>
+        <div class="divider"></div>
+        <div class="step" data-step="2">
+          <div class="circle">2</div><span>Confirmacion</span>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <form id="wizardForm" class="needs-validation" novalidate>
+        <!-- {% csrf_token %} -->
+
+        <!-- PASO 1 -->
+        <div id="step-1" class="card shadow-sm rounded-4 mb-3">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Folio del Caso *</label>
+                <input type="text" name="folio" class="form-control" placeholder="ECO-2025-0123" required>
+                <div class="invalid-feedback">Ingresa el folio.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Nombre del Actor *</label>
+                <input type="text" name="nombre" class="form-control" placeholder="Nombre Completo" required>
+                <div class="invalid-feedback">Ingresa el Nombre</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Demandado *</label>
+                <input type="text" name="Demandado" class="form-control" placeholder="Demandado" required>
+                <div class="invalid-feedback">Ingresa el Demandado</div>
+              </div>
+
+              <!-- Etapa procesal -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Etapa procesal *</label>
+                <select class="form-select" name="estatus" required>
+                  <option value="" selected disabled>Seleccione…</option>
+                  <option value="SENTENCIA">SENTENCIA</option>
+                  <option value="APELACION">APELACION</option>
+                  <option value="AMPARO">AMPARO</option>
+                  <option value="CONCILIACION">CONCILIACION</option>
+                </select>
+                <div class="invalid-feedback">Selecciona un estatus.</div>
+              </div>
+
+              <!-- Materia (name correcto y required) -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Materia *</label>
+                <select class="form-select" name="materia" required>
+                  <option value="" selected disabled>Seleccione…</option>
+                  <option>LABORAL</option>
+                  <option>AMPARO</option>
+                  <option>ADMINISTRATIVO</option>
+                  <option>CIVIL</option>
+                  <option>MERCANTIL</option>
+                </select>
+                <div class="invalid-feedback">Selecciona la materia.</div>
+              </div>
+
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Fecha de Inicio *</label>
+                <input type="date" class="form-control" name="apertura" required>
+                <div class="invalid-feedback">Indica la fecha de apertura.</div>
+              </div>
+
+              <!-- MONTO -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Monto</label>
+                <div class="input-group">
+                  <div class="input-group-text">
+                    <input class="form-check-input mt-0" type="checkbox" id="checkMonto">
+                  </div>
+                  <input type="number" class="form-control" id="montoInput" name="monto" placeholder="0.00" min="0"
+                    step="0.01" disabled>
+                </div>
+                <div class="form-text">Marque la casilla si aplica monto.</div>
+                <div class="invalid-feedback">Indica el monto aproximado.</div>
+              </div>
+
+              <!-- Dias -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Días</label>
+                <input type="number" class="form-control" name="dias" min="0" placeholder="0">
+              </div>
+
+              <!-- Proceso (name correcto, sin required) -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Proceso</label>
+                <select class="form-select" name="proceso">
+                  <option value="">Seleccionar</option>
+                  <option value="ACTIVO">Activo</option>
+                  <option value="EN PROCESO">En Proceso</option>
+                  <option value="RETOMADO">Retomado</option>
+                  <option value="CONCLUIDO">Concluido</option>
+                </select>
+              </div>
+
+              <!-- Descripción amplia -->
+              <div class="col-12">
+                <label class="form-label fw-semibold">Descripción</label>
+                <textarea class="form-control" name="descripcion" rows="4"
+                  placeholder="Escribe una descripción amplia del caso"></textarea>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+              <button type="button" id="toStep2" class="btn btn-success">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 2 (Confirmación) -->
+        <div id="step-2" class="card shadow-sm rounded-4 mb-3 d-none">
+          <div class="card-body">
+            <h6 class="text-uppercase text-muted mb-3">Revisa y confirma la información</h6>
+
+            <div class="row g-3">
+              <!-- Columna izquierda -->
+              <div class="col-md-6">
+                <div class="list-group list-group-flush">
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Folio</div>
+                    <div class="col-7 fw-medium" id="c_folio">—</div>
+                  </div>
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Actor</div>
+                    <div class="col-7 fw-medium" id="c_nombre">—</div>
+                  </div>
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Demandado</div>
+                    <div class="col-7 fw-medium" id="c_demandado">—</div>
+                  </div>
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Etapa procesal</div>
+                    <div class="col-7 fw-medium" id="c_estatus">—</div>
+                  </div>
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Materia</div>
+                    <div class="col-7 fw-medium" id="c_materia">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna derecha -->
+              <div class="col-md-6">
+                <div class="list-group list-group-flush">
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Fecha de inicio</div>
+                    <div class="col-7 fw-medium" id="c_apertura">—</div>
+                  </div>
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Monto</div>
+                    <div class="col-7 fw-medium" id="c_monto">N/A</div>
+                  </div>
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Días</div>
+                    <div class="col-7 fw-medium" id="c_dias">—</div>
+                  </div>
+                  <div class="list-group-item px-0 d-flex">
+                    <div class="col-5 text-uppercase text-muted small">Proceso</div>
+                    <div class="col-7 fw-medium" id="c_proceso">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Descripción -->
+              <div class="col-12">
+                <div class="card border-0 bg-body-tertiary rounded-4">
+                  <div class="card-body">
+                    <div class="text-uppercase text-muted small mb-2">Descripción</div>
+                    <p class="mb-0 text-secondary" id="c_descripcion">—</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+              <button type="button" id="backTo1" class="btn btn-outline-secondary">Editar</button>
+              <button type="submit" class="btn btn-success">Guardar</button>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </main>
+
+  <script src="{% static 'JS/script.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+</body>
+
+</html>

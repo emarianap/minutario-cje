@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Panel</title>
+</head>
+<body class="bg-body-secondary">
+{% load static %}
+     <!-- Navbar Navigation rgb: 27,94,50 monserrat-->
+    <nav class="navbar navbar-expand-lg bg-white px-4 shadow-sm">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center" style="margin-right: -5%">
+                <img src="{% static 'logo.png' %}" alt="Logo" style="max-width:18%;">
+                <div class="text-center" style="position: relative; left: 30%;">
+                    <div>
+                      <h4 class="mb-0 fw-bold" style="color: rgb(27, 94, 50); letter-spacing: 1px;">
+                          DEPENDENCIAS
+                      </h4>
+                      <small style="color: rgb(150, 150, 150); font-size: 0.9rem;">
+                          Lista De Dependencias
+                      </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dropdown" style="margin-right: 2%">
+            <a href="#" class="d-flex align-items-center text-secondary text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                  <img src="{% static 'default-userImage.jpeg' %}" alt="default avatar" width="32" height="32" class="rounded-circle me-2">
+              <strong>usuario</strong>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark text-small shadow dropdown-menu-end" style="">
+                <li><a class="dropdown-item" href="" >Salir</a></li>
+            </ul>
+          </div>
+    </nav>
+
+    <main class="flex-grow-1 py-4">
+
+        <style>
+            .stat-card{ border-radius: 1rem; }
+            .stat-label{ font-size: .9rem; }
+            .stat-value{ letter-spacing: .5px; text-align: center }
+            .stat-delta{ background: rgba(27,94,50,.08); color: rgb(27,94,50);
+                         border: 1px solid rgba(27,94,50,.2); }
+        </style>
+
+        <!-------  FILTROS  ------->
+        <div class="m-5">
+          <div class="p-4" style="margin-bottom: -3%; margin-top: -3%">
+            <form id="searchForm" method="get" action="" class="row g-3 align-items-end">
+
+                <!-- Folio -->
+              <div class="col-md-2">
+                <label class="form-label fw-semibold text-secondary">Nombre</label>
+                <input type="text" class="form-control" placeholder="buscar por nombre" name="nombre" value="">
+              </div>
+
+              <!-- Botones -->
+              <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
+                  <i class="bi bi-search me-1"></i> Buscar
+                </button>
+                <a id="clearButton" class="btn btn-outline-secondary fw-semibold flex-fill" href="" style="">
+                  Limpiar
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- LISTAS -->
+        <div class="card border-0 rounded-4 shadow-sm m-5 p-5 position-relative">
+          <div class="card-body p-2">
+            <!-- TABLA O LISTA DE CASOS -->
+            <table class="table table-hover bg-white">
+              <thead style="background-color: rgb(255, 166, 0);">
+                <tr>
+                  <th scope="col">NOMBRE</th>
+                  <th scope="col">MONTO ACUMULADO</th>
+                  <th scope="col">DIAS RESAGADOS</th>
+                  <th scope="col">CASOS</th>
+                  <th scope="col">CASOS EN PROCESO</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!------------ FOR DE CASOS --------------->
+                <tr class="clickable-row">
+                  <td>
+                    <div class="align-middle">
+                      <span class="fw-bold">NOMBRE DEPENDENCIA</span>
+                    </div>
+                  </td>
+                  <td class="align-middle">
+                    <p class="">00.00</p>
+                  </td>
+                  <td class="align-middle">0</td>
+                  <td class="align-middle">0</td>
+                  <td class="align-middle">0</td>
+                </tr>
+                <!------------ END FOR DE CASOS --------------->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+
+
+        <div class="offcanvas offcanvas-end bg-light" style="width: 75vw; " tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
+            <div class="offcanvas-header">
+                <h5 id="offcanvasRightLabel fw-semi" style="color: rgb(27, 94, 50); letter-spacing: 1px;">DETALLES DEL CASO</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body">
+            </div>
+        </div>
+
+    </main>
+
+    <script src="{% static 'JS/script.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>
