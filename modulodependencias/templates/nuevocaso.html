@@ -145,12 +145,18 @@
                 <label class="form-label fw-semibold">Etapa procesal *</label>
                 <select class="form-select" name="estatus" required>
                   <option value="" selected disabled>Seleccione…</option>
+                  <option value="POSTULATORIA">POSTULATORIA</option>
+                  <option value="PROVATORIA">PROVATORIA</option>
+                  <option value="PRECONCLUSIVA">PRECONCLUSIVA</option>
                   <option value="SENTENCIA">SENTENCIA</option>
-                  <option value="APELACION">APELACION</option>
-                  <option value="AMPARO">AMPARO</option>
-                  <option value="CONCILIACION">CONCILIACION</option>
                 </select>
                 <div class="invalid-feedback">Selecciona un estatus.</div>
+              </div>
+
+              <!-- Dias -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Días</label>
+                <input type="number" class="form-control" name="dias" min="0" placeholder="0">
               </div>
 
               <!-- Materia (name correcto y required) -->
@@ -188,11 +194,7 @@
                 <div class="invalid-feedback">Indica el monto aproximado.</div>
               </div>
 
-              <!-- Dias -->
-              <div class="col-md-4">
-                <label class="form-label fw-semibold">Días</label>
-                <input type="number" class="form-control" name="dias" min="0" placeholder="0">
-              </div>
+
 
               <!-- Proceso (name correcto, sin required) -->
               <div class="col-md-4">

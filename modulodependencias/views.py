@@ -7,3 +7,7 @@ def panel(request):
 
 def nuevocaso(request):
     return render(request, "nuevocaso.html")
+
+
+def actualizarcaso(request):
+    return render(request, "actualizarcaso.html")
