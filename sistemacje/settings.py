@@ -23,10 +23,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-gfvdy=cq!evls9_p^&1c3de51y3fn_%kr683_+i*ye!o#q2#%k'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["192.168.1.67", "SVR-APP", "localhost", "127.0.0.1"]
 
 
 CSRF_TRUSTED_ORIGINS = [
@@ -56,6 +56,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
 
 ROOT_URLCONF = 'sistemacje.urls'
@@ -90,23 +91,12 @@ DATABASES = {
         "HOST": "192.168.1.67",
         "PORT": "5432",
         "OPTIONS": {
-            "sslmode": "prefer",       # seguro por si el server ofrece TLS
-            "connect_timeout": 5       # no se quede colgado
+            "sslmode": "prefer",      
+            "connect_timeout": 5
         },
-        "CONN_MAX_AGE": 60,            # pooling simple (60s)
+        "CONN_MAX_AGE": 60,
     }
 }
-
-#DATABASES = {
- #   'default': {
-  #      'ENGINE': 'django.db.backends.postgresql',
-   #     'NAME': 'minutero_dev',
-    #    'USER': 'roldbminutero',
-     #   'PASSWORD': 'roldbminutero@2025',
-      #  'HOST': 'localhost',
-       # 'PORT': '5432'
-    #}
-#}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
