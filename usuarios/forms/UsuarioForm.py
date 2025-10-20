@@ -12,7 +12,7 @@ class UsuarioForm(forms.ModelForm):
 
     class Meta:
         model = Usuario
-        fields = ['username','dependencia','is_active','password']
+        fields = ['username','is_active','password']
 
     def save(self, commit=True):
         usuario = super().save(commit=False)

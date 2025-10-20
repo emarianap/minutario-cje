@@ -6,12 +6,6 @@ class Usuario(models.Model):
     id = models.BigAutoField(primary_key=True)
     username = models.CharField(max_length=150, unique=True, db_index=True)
     password = models.CharField(max_length=128)
-    dependencia = models.ForeignKey(
-        'dependencias.Dependencia',
-        on_delete=models.PROTECT,
-        related_name='usuarios',
-        null=True, blank=True
-    )
     is_active = models.BooleanField(default=True)
 
     class Meta:

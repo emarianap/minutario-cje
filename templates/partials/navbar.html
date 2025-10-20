@@ -1,0 +1,52 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg px-4 shadow-sm" style="background-color: rgb(15, 83, 25);">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+
+    <!-- LOGO + TITULO -->
+    <div class="d-flex align-items-center" style="margin-right: -5%;">
+      <img src="{% static 'logo2.png' %}" alt="Logo" style="max-width:18%;">
+      <div class="text-center" style="position: relative; left: 30%;">
+        <h4 class="mb-0 fw-bold text-white" style="letter-spacing: 1px;">
+          {{ title|default:"Sistema" }}
+        </h4>
+        <small class="text-white-50" style="font-size: 0.9rem;">
+          {{ subtitle|default:"" }}
+        </small>
+      </div>
+    </div>
+
+    <!-- USUARIO + DROPDOWN -->
+    <div class="dropdown" style="margin-right: 2%;">
+      <a href="#" class="d-flex align-items-center text-secondary text-decoration-none dropdown-toggle"
+         data-bs-toggle="dropdown" aria-expanded="false">
+        <img src="{% static 'default-userImage.jpeg' %}" alt="default avatar" width="32" height="32"
+             class="rounded-circle me-2">
+        <strong class="text-white">{{ request.session.uname|default:"usuario" }}</strong>
+      </a>
+      <ul class="dropdown-menu dropdown-menu-dark text-small shadow dropdown-menu-end">
+        <li><a class="dropdown-item" href="{% url 'login:logout' %}">Salir</a></li>
+      </ul>
+    </div>
+
+  </div>
+</nav>
+
+<style>
+/* 🔹 fuerza la flecha del dropdown a ser blanca */
+.navbar .dropdown-toggle::after {
+  border: none;
+  vertical-align: middle;
+  margin-left: .4em;
+  content: "";
+  width: 0;
+  height: 0;
+  border-top: 0.4em solid #fff; /* blanco */
+  border-right: 0.4em solid transparent;
+  border-left: 0.4em solid transparent;
+}
+
+/* opcional: un ligero cambio de opacidad al pasar el mouse */
+.navbar .dropdown-toggle:hover::after {
+  opacity: 0.8;
+}
+</style>

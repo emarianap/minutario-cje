@@ -4,20 +4,23 @@ from django.contrib import messages
 from django.db.models import Q
 from .models import Usuario
 from .forms.UsuarioForm import UsuarioForm
+from utils import require_login
+from utils import require_admin
 
+
+@require_admin
 def usuario_listar(request):
     q = request.GET.get('q', '').strip()
-    usuarios = Usuario.objects.select_related('dependencia').all()
+    usuarios = Usuario.objects.all()
     if q:
         usuarios = usuarios.filter(
-            Q(username__icontains=q) |
-            Q(dependencia__nombre__icontains=q)
+            Q(username__icontains=q)
+            # Q(dependencia__nombre__icontains=q)  # ❌ eliminado
         )
-    return render(request, 'listausuarios.html', {
-        'usuarios': usuarios,
-        'q': q
-    })
+    return render(request, 'listausuarios.html', {'usuarios': usuarios, 'q': q})
 
+
+@require_admin
 def usuario_crear(request):
     if request.method == 'POST':
         form = UsuarioForm(request.POST)
@@ -32,6 +35,8 @@ def usuario_crear(request):
         'title': 'Crear usuario'
     })
 
+
+@require_admin
 def usuario_editar(request, pk):
     usuario = get_object_or_404(Usuario, pk=pk)
     if request.method == 'POST':
@@ -47,6 +52,9 @@ def usuario_editar(request, pk):
         'title': 'Editar usuario'
     })
 
+
+
+@require_admin
 def usuario_eliminar(request, pk):
     usuario = get_object_or_404(Usuario, pk=pk)
     if request.method == 'POST':

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <title>Panel</title>
+
+  <!-- ESTILOS -->
+  <style>
+    .table-fixed { table-layout: fixed; width: 100%; }
+    th.col-fecha,   td.col-fecha   { width: 10%; }
+    th.col-oficio,  td.col-oficio  { width: 10%; }
+    th.col-enviado, td.col-enviado { width: 15%; }
+    th.col-dep,     td.col-dep     { width: 15%; }
+    th.col-asunto { width: 35%; font-size: .85rem; }
+    td.col-asunto p{
+      margin: 0;
+      font-size: .95rem;
+      line-height: 1.25rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    th.col-elaboro, td.col-elaboro { width: 15%; }
+    .table tbody tr > * { vertical-align: middle; }
+    .stat-card{ border-radius: 1rem; }
+    .stat-label{ font-size: .9rem; }
+    .stat-value{ letter-spacing: .5px; text-align: center }
+    .stat-delta{
+      background: rgba(27,94,50,.08);
+      color: rgb(27,94,50);
+      border: 1px solid rgba(27,94,50,.2);
+    }
+  </style>
+</head>
+<body class="bg-body-secondary">
+{% load static %}
+
+{% include 'partials/navbar.html' with title="Minutario" subtitle="Lista de Minutas" %}
+
+
+<main class="flex-grow-1 py-4">
+
+  <!-- FILTROS -->
+  <div class="m-5">
+    <div class="p-4" style="margin-bottom: -3%; margin-top: -3%">
+      <form id="searchForm" method="get" action="{% url 'minutario' %}" class="row g-3 align-items-end flex-wrap">
+        <div class="col-md-2">
+          <label class="form-label fw-semibold text-secondary">No. de Oficio</label>
+          <input type="text" class="form-control" placeholder="Ej. 2025-001" name="oficio" value="{{ request.GET.oficio }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold text-secondary">Enviado a</label>
+          <input type="text" class="form-control" placeholder="Nombre / Área" name="enviado_a" value="{{ request.GET.enviado_a }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold text-secondary">Dependencia</label>
+          <input type="text" class="form-control" placeholder="Dependencia" name="dependencia" value="{{ request.GET.dependencia }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold text-secondary">Desde</label>
+          <input type="date" class="form-control" name="desde" value="{{ request.GET.desde }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold text-secondary">Hasta</label>
+          <input type="date" class="form-control" name="hasta" value="{{ request.GET.hasta }}">
+        </div>
+        <div class="col-md-auto ms-md-auto d-flex gap-2">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i> Buscar
+          </button>
+          <a id="clearButton" class="btn btn-outline-secondary fw-semibold" href="{% url 'minutario' %}">
+            Limpiar
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="card border-0 rounded-4 shadow-sm m-5 p-5 position-relative">
+    <div class="d-flex justify-content-end">
+        <a href="{% url 'nuevaminuta' %}" class="btn btn-outline-success mb-1" style="top: 15px; right: 15px;">
+          <i class="bi bi-plus-lg me-2"></i> Crear Nueva Minuta
+        </a>
+    </div>
+
+    <div class="table-responsive">
+      <div class="card-body p-2">
+        <table class="table table-hover bg-white table-fixed">
+          <thead style="background-color: rgb(255, 166, 0);">
+          <tr>
+            <th scope="col" class="col-fecha">FECHA</th>
+            <th scope="col" class="col-oficio">NO. DE OF</th>
+            <th scope="col" class="col-enviado">ENVIADO A</th>
+            <th scope="col" class="col-dep">DEPENDENCIA</th>
+            <th scope="col" class="col-asunto">ASUNTO</th>
+            <th scope="col" class="col-elaboro">ELABORÓ</th>
+          </tr>
+          </thead>
+          <tbody>
+
+          {% for m in minutas %}
+          <tr class="">
+            <td class="col-fecha"><span class="fw-bold">{{ m.fecha|date:"d/m/Y" }}</span></td>
+            <td class="col-oficio"><p class="mb-0">{{ m.numero_oficio }}</p></td>
+            <td class="col-enviado"><p class="mb-0">{{ m.enviado_a }}</p></td>
+            <td class="col-dep"><p class="mb-0">{{ m.dependencia }}</p></td>
+            <td class="col-asunto"><p class="fw-semibold">{{ m.asunto }}</p></td>
+            <td class="col-elaboro"><p class="mb-0">{{ m.elaboro }}</p></td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-secondary py-4">
+              No se encontraron minutas con los filtros aplicados.
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="{% static 'JS/script.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>

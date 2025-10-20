@@ -26,11 +26,10 @@ SECRET_KEY = 'django-insecure-gfvdy=cq!evls9_p^&1c3de51y3fn_%kr683_+i*ye!o#q2#%k
 DEBUG = True
 
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".ngrok-free.app", "preneolithic-leigha-mythoclastic.ngrok-free.dev"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://*.ngrok-free.app",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
 ]
@@ -45,8 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'login',
-    'modulodependencias',
-    'dependencias',
+    'minutario',
     'usuarios',
 ]
 
@@ -65,7 +63,7 @@ ROOT_URLCONF = 'sistemacje.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -84,16 +82,31 @@ WSGI_APPLICATION = 'sistemacje.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'sigjeslpdb_dev',
-        'USER': 'postgres',
-        'PASSWORD': 'root',
-        'HOST': 'localhost',
-        'PORT': '5432'
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "db_minutero",
+        "USER": "postgres",
+        "PASSWORD": "dbcje@2026!",
+        "HOST": "192.168.1.67",
+        "PORT": "5432",
+        "OPTIONS": {
+            "sslmode": "prefer",       # seguro por si el server ofrece TLS
+            "connect_timeout": 5       # no se quede colgado
+        },
+        "CONN_MAX_AGE": 60,            # pooling simple (60s)
     }
 }
 
+#DATABASES = {
+ #   'default': {
+  #      'ENGINE': 'django.db.backends.postgresql',
+   #     'NAME': 'minutero_dev',
+    #    'USER': 'roldbminutero',
+     #   'PASSWORD': 'roldbminutero@2025',
+      #  'HOST': 'localhost',
+       # 'PORT': '5432'
+    #}
+#}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
