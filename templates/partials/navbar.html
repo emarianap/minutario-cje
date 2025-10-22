@@ -1,30 +1,45 @@
 {% load static %}
-<nav class="navbar navbar-expand-lg px-4 shadow-sm" style="background-color: rgb(15, 83, 25);">
+<nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
   <div class="container-fluid d-flex justify-content-between align-items-center">
 
-    <!-- LOGO + TITULO -->
-    <div class="d-flex align-items-center" style="margin-right: -5%;">
-      <img src="{% static 'logo2.png' %}" alt="Logo" style="max-width:18%;">
-      <div class="text-center" style="position: relative; left: 30%;">
-        <h4 class="mb-0 fw-bold text-white" style="letter-spacing: 1px;">
-          {{ title|default:"Sistema" }}
-        </h4>
-        <small class="text-white-50" style="font-size: 0.9rem;">
-          {{ subtitle|default:"" }}
+    <!-- LOGO (izquierda) -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <img src="{% static 'logo2.png' %}" alt="Logo" class="brand-logo">
+    </a>
+
+    <!-- TITULO CENTRADO -->
+    <div class="navbar-center text-center flex-grow-1">
+      <h4 class="mb-0 fw-bold text-white brand-title">
+        {{ title|default:"Minutario" }}
+      </h4>
+      {% if subtitle %}
+        <small class="text-white-50 brand-subtitle">
+          {{ subtitle|default:"Lista de Minutas" }}
         </small>
-      </div>
+      {% endif %}
     </div>
 
-    <!-- USUARIO + DROPDOWN -->
-    <div class="dropdown" style="margin-right: 2%;">
-      <a href="#" class="d-flex align-items-center text-secondary text-decoration-none dropdown-toggle"
-         data-bs-toggle="dropdown" aria-expanded="false">
-        <img src="{% static 'default-userImage.jpeg' %}" alt="default avatar" width="32" height="32"
-             class="rounded-circle me-2">
-        <strong class="text-white">{{ request.session.uname|default:"usuario" }}</strong>
-      </a>
-      <ul class="dropdown-menu dropdown-menu-dark text-small shadow dropdown-menu-end">
-        <li><a class="dropdown-item" href="{% url 'login:logout' %}">Salir</a></li>
+    <!-- BOTÓN HAMBURGUESA (móvil) -->
+    <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse"
+            data-bs-target="#topbar" aria-controls="topbar" aria-expanded="false"
+            aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- USUARIO (derecha, dentro del collapse en móvil) -->
+    <div class="collapse navbar-collapse" id="topbar">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item dropdown mt-3 mt-lg-0">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button"
+             data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="{% static 'default-userImage.jpeg' %}" alt="Avatar" width="32" height="32"
+                 class="rounded-circle">
+            <strong class="text-white">{{ request.session.uname|default:"usuario" }}</strong>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow">
+            <li><a class="dropdown-item" href="{% url 'login:logout' %}">Salir</a></li>
+          </ul>
+        </li>
       </ul>
     </div>
 
@@ -32,21 +47,65 @@
 </nav>
 
 <style>
-/* 🔹 fuerza la flecha del dropdown a ser blanca */
+/* 🔹 Color del navbar */
+.bg-success {
+  background-color: rgb(15, 83, 25) !important;
+}
+
+/* 🔹 Logo responsivo */
+.brand-logo {
+  height: 28px;
+  width: auto;
+}
+@media (min-width: 576px) {
+  .brand-logo { height: 32px; }
+}
+@media (min-width: 992px) {
+  .brand-logo { height: 40px; }
+}
+
+/* 🔹 Centrado del título */
+.navbar-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+@media (max-width: 991px) {
+  .navbar-center {
+    position: static;
+    transform: none;
+    flex-grow: 1;
+  }
+}
+
+/* 🔹 Tipografía responsiva */
+.brand-title {
+  font-size: 1.05rem;
+  letter-spacing: .5px;
+}
+.brand-subtitle {
+  font-size: .85rem;
+}
+@media (min-width: 576px) {
+  .brand-title { font-size: 1.15rem; }
+}
+@media (min-width: 992px) {
+  .brand-title { font-size: 1.25rem; }
+  .brand-subtitle { font-size: .9rem; }
+}
+
+/* 🔹 Flecha blanca del dropdown */
 .navbar .dropdown-toggle::after {
   border: none;
   vertical-align: middle;
   margin-left: .4em;
   content: "";
-  width: 0;
-  height: 0;
-  border-top: 0.4em solid #fff; /* blanco */
-  border-right: 0.4em solid transparent;
-  border-left: 0.4em solid transparent;
+  width: 0; height: 0;
+  border-top: .4em solid #fff;
+  border-right: .4em solid transparent;
+  border-left: .4em solid transparent;
 }
-
-/* opcional: un ligero cambio de opacidad al pasar el mouse */
 .navbar .dropdown-toggle:hover::after {
-  opacity: 0.8;
+  opacity: .85;
 }
 </style>

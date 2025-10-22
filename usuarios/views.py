@@ -15,7 +15,6 @@ def usuario_listar(request):
     if q:
         usuarios = usuarios.filter(
             Q(username__icontains=q)
-            # Q(dependencia__nombre__icontains=q)  # ❌ eliminado
         )
     return render(request, 'listausuarios.html', {'usuarios': usuarios, 'q': q})
 

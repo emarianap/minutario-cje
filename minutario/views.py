@@ -2,10 +2,12 @@ from datetime import datetime
 
 from django.shortcuts import render, redirect
 from django.utils import timezone
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.contrib import messages
+
 from .models import Minuta
 from utils import require_login
 from usuarios.models import Usuario
-from django.contrib import messages
 
 
 @require_login
@@ -19,7 +21,7 @@ def minutario(request):
     desde_str = (request.GET.get('desde') or '').strip()
     hasta_str = (request.GET.get('hasta') or '').strip()
 
-    # --- Filtros texto (case-insensitive) ---
+    # --- Filtros texto ---
     if oficio:
         qs = qs.filter(numero_oficio__icontains=oficio)
     if enviado_a:
@@ -28,19 +30,10 @@ def minutario(request):
         qs = qs.filter(dependencia__icontains=dependencia)
 
     # --- Filtros por fecha ---
-    # Acepta YYYY-MM-DD del <input type="date">
     try:
-        if desde_str:
-            desde = datetime.strptime(desde_str, "%Y-%m-%d").date()
-        else:
-            desde = None
+        desde = datetime.strptime(desde_str, "%Y-%m-%d").date() if desde_str else None
+        hasta = datetime.strptime(hasta_str, "%Y-%m-%d").date() if hasta_str else None
 
-        if hasta_str:
-            hasta = datetime.strptime(hasta_str, "%Y-%m-%d").date()
-        else:
-            hasta = None
-
-        # Si ambas existen y están invertidas, las acomodamos
         if desde and hasta and desde > hasta:
             desde, hasta = hasta, desde
             messages.info(request, "Se invirtió el rango de fechas para aplicarlo correctamente.")
@@ -49,15 +42,73 @@ def minutario(request):
             qs = qs.filter(fecha__gte=desde)
         if hasta:
             qs = qs.filter(fecha__lte=hasta)
-
     except ValueError:
         messages.error(request, "Formato de fecha inválido. Usa el selector de fecha.")
-        # Si hay error de fecha, no aplicamos filtros de fecha.
 
     total = qs.count()
 
+    # --- Paginación: 15 por página ---
+    page = request.GET.get('page', 1)
+    paginator = Paginator(qs, 15)
+    try:
+        page_obj = paginator.page(page)
+    except PageNotAnInteger:
+        page_obj = paginator.page(1)
+    except EmptyPage:
+        page_obj = paginator.page(paginator.num_pages)
+
+    # --- Ventana de 3 páginas ---
+    window = 3
+    current = page_obj.number
+    start = max(current - (window // 2), 1)
+    end = min(start + window - 1, paginator.num_pages)
+    start = max(end - window + 1, 1)
+    page_window = range(start, end + 1)
+
+    # --- Preservar filtros en links ---
+    params = request.GET.copy()
+    params.pop('page', None)
+    params.pop('export', None)  # evita duplicar export
+    qs_params = params.urlencode()
+
+    # --- Exportar CSV de la página actual (15 registros) ---
+    if request.GET.get('export') == 'csv':
+        import csv
+        from django.http import HttpResponse
+        from django.utils.encoding import smart_str
+        from datetime import datetime as dt
+
+        filename = f"minutario_p{page_obj.number}_{dt.now().strftime('%Y%m%d_%H%M%S')}.csv"
+        response = HttpResponse(content_type='text/csv; charset=utf-8')
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+        # BOM para Excel (UTF-8 con acentos)
+        response.write('\ufeff')
+
+        writer = csv.writer(response)
+        # Encabezados
+        writer.writerow(['FECHA', 'TIPO', 'NO. DE OF', 'ENVIADO A', 'DEPENDENCIA', 'ASUNTO', 'ELABORÓ'])
+
+        # Solo los 15 de la página actual
+        for m in page_obj.object_list:
+            writer.writerow([
+                m.fecha.strftime('%d/%m/%Y') if m.fecha else '',
+                smart_str(m.tipo_oficio or ''),
+                smart_str(m.numero_oficio or ''),
+                smart_str(m.enviado_a or ''),
+                smart_str(m.dependencia or ''),
+                smart_str(m.asunto or ''),
+                smart_str(m.elaboro or ''),
+            ])
+
+        return response
+
     context = {
-        'minutas': qs,
+        'minutas': page_obj,
+        'page_obj': page_obj,
+        'paginator': paginator,
+        'page_window': page_window,
+        'qs_params': qs_params,
         'total': total,
     }
     return render(request, 'minutario.html', context)
@@ -72,27 +123,34 @@ def generar_numero_oficio():
 @require_login
 def nuevaminuta(request):
     if request.method == 'POST':
-        # Obtener usuario logueado desde la sesión
         uid = request.session.get('uid')
         usuario = Usuario.objects.filter(id=uid).first()
-
-        # Si no hay usuario, redirigir a login
         if not usuario:
             messages.error(request, 'Tu sesión ha expirado. Inicia sesión nuevamente.')
             return redirect('login:login')
 
-        # Crear la minuta
-        m = Minuta(
-            fecha=timezone.localdate(),
-            enviado_a=request.POST.get('enviado_a', '').strip(),
-            dependencia=request.POST.get('dependencia', '').strip(),
-            elaboro=usuario.username,  # o usuario si es FK
-            asunto=request.POST.get('asunto', '').strip(),
-            numero_oficio=generar_numero_oficio(),
-        )
-        m.save()
+        tipo = (request.POST.get('tipo_oficio') or '').strip()
+        if not tipo:
+            messages.error(request, 'Selecciona el tipo de oficio.')
+            return render(request, 'nuevaminuta.html')  # re-muestra el form
+
+        try:
+            m = Minuta(
+                fecha=timezone.localdate(),
+                enviado_a=(request.POST.get('enviado_a') or '').strip(),
+                dependencia=(request.POST.get('dependencia') or '').strip(),
+                tipo_oficio=tipo,
+                elaboro=usuario.username,
+                asunto=(request.POST.get('asunto') or '').strip(),
+                numero_oficio=generar_numero_oficio(),
+            )
+            m.save()
+        except Exception as e:
+            messages.error(request, f'Error al guardar la minuta: {e}')
+            return render(request, 'nuevaminuta.html')
 
         messages.success(request, 'Minuta creada correctamente.')
         return redirect('minutario')
 
     return render(request, 'nuevaminuta.html')
+

@@ -2,11 +2,12 @@ from django.db import models
 
 class Minuta(models.Model):
     numero_oficio = models.CharField(max_length=20, unique=True)
+    tipo_oficio = models.CharField(max_length=50)
     fecha = models.DateField()
     enviado_a = models.CharField(max_length=200)
     dependencia = models.CharField(max_length=200)
     elaboro = models.CharField(max_length=150)
-    asunto = models.TextField()
+    asunto = models.TextField(max_length=500)
 
     class Meta:
         db_table = 'minutario_minuta'  # opcional, pero ayuda a fijar el nombre
