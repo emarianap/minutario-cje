@@ -14,3 +14,12 @@ class Minuta(models.Model):
 
     def __str__(self):
         return f"{self.numero_oficio} - {self.asunto[:50]}"
+
+
+
+class MinutaSerie(models.Model):
+    year = models.PositiveIntegerField(unique=True)
+    seq = models.PositiveIntegerField(default=0)  # último número usado ese año
+
+    def __str__(self):
+        return f"{self.year}: {self.seq}"

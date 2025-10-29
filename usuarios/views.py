@@ -72,7 +72,6 @@ def usuario_eliminar(request, pk):
         usuario = Usuario.objects.filter(pk=pk).first()
         if usuario:
             usuario.delete()
-            messages.success(request, 'Usuario eliminado.')
         else:
             # Idempotente: si ya no existe, no es error, sólo informa
             messages.info(request, 'El usuario ya no existía.')

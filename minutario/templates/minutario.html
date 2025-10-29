@@ -72,8 +72,7 @@
   }
   tbody tr:hover{ background-color: #fff7e6; }
 
-  /* TIPO en negritas */
-  td.col-tipo span{ font-weight: 600; }
+
 
   /* ASUNTO con saltos controlados */
   td.col-asunto p{
@@ -103,6 +102,45 @@
 <body class="bg-body-secondary">
 
 {% include 'partials/navbar.html' with title="Minutario" subtitle="Lista de Minutas" %}
+
+{% if folio_ok %}
+<!-- Modal Folio Creado -->
+<div class="modal fade" id="folioModal" tabindex="-1" aria-labelledby="folioModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title" id="folioModalLabel">
+          <i class="bi bi-check-circle me-2"></i>Minuta creada
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center py-2">
+          <div class="text-secondary mb-2">Número de folio</div>
+          <div class="display-6 fw-bold">{{ folio_ok }}</div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0 d-flex justify-content-center gap-2">
+        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">Aceptar</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Auto-abrir el modal solo si existe folio_ok
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('folioModal');
+    if (el) {
+      var modal = new bootstrap.Modal(el);
+      modal.show();
+    }
+  });
+</script>
+{% endif %}
+
+
 
 <main class="flex-grow-1 py-3">
 
@@ -177,7 +215,7 @@
             <tr>
               <td class="col-fecha"><span class="">{{ m.fecha|date:"d/m/Y" }}</span></td>
               <td class="col-tipo"><span class="">{{ m.tipo_oficio }}</span></td>
-              <td class="col-oficio"><p class="mb-0">{{ m.numero_oficio }}</p></td>
+              <td class="col-oficio"><p class="mb-0 fw-bold">{{ m.numero_oficio }}</p></td>
               <td class="col-enviado"><p class="mb-0">{{ m.enviado_a }}</p></td>
               <td class="col-dep"><p class="mb-0">{{ m.dependencia }}</p></td>
               <td class="col-asunto"><p>{{ m.asunto }}</p></td>

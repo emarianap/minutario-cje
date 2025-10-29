@@ -1,13 +1,14 @@
 from datetime import datetime
 
 from django.shortcuts import render, redirect
-from django.utils import timezone
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib import messages
-
+from django.db import transaction
+from django.utils import timezone
 from .models import Minuta
 from utils import require_login
 from usuarios.models import Usuario
+from .models import MinutaSerie
 
 
 @require_login
@@ -102,7 +103,7 @@ def minutario(request):
             ])
 
         return response
-
+    folio_ok = request.session.pop('folio_ok', None)
     context = {
         'minutas': page_obj,
         'page_obj': page_obj,
@@ -110,14 +111,24 @@ def minutario(request):
         'page_window': page_window,
         'qs_params': qs_params,
         'total': total,
+        'folio_ok': folio_ok,
     }
     return render(request, 'minutario.html', context)
 
 
+PREFIX = "CJE"
+MIN_DIGITS = 3  # mínimo 3 dígitos (655 → "655", 7 → "007", 1000 → "1000")
+
+
 def generar_numero_oficio():
     hoy = timezone.localdate()
-    consecutivo = Minuta.objects.filter(fecha__year=hoy.year).count() + 1
-    return f"{hoy.year}-{consecutivo:06d}"
+    year = hoy.year
+    with transaction.atomic():
+        serie, _ = MinutaSerie.objects.select_for_update().get_or_create(year=year)
+        serie.seq += 1
+        serie.save(update_fields=["seq"])
+        consecutivo = f"{serie.seq:0{MIN_DIGITS}d}"
+    return f"{PREFIX}/{consecutivo}/{year}"
 
 
 @require_login
@@ -145,12 +156,11 @@ def nuevaminuta(request):
                 numero_oficio=generar_numero_oficio(),
             )
             m.save()
+            request.session['folio_ok'] = m.numero_oficio
+            return redirect('minutario')
         except Exception as e:
             messages.error(request, f'Error al guardar la minuta: {e}')
             return render(request, 'nuevaminuta.html')
-
-        messages.success(request, 'Minuta creada correctamente.')
-        return redirect('minutario')
 
     return render(request, 'nuevaminuta.html')
 
