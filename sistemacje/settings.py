@@ -89,10 +89,10 @@ WSGI_APPLICATION = 'sistemacje.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "db_minutero_dev",
+        "NAME": "db_minutero",
         "USER": "postgres",
-        "PASSWORD": "root",
-        "HOST": "localhost",
+        "PASSWORD": "dbcje@2026!",
+        "HOST": "192.168.1.67",
         "PORT": "5432",
         "OPTIONS": {
             "sslmode": "prefer",      
