@@ -151,7 +151,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AREA_ACL = {
     "da":  {"sperez", "pvalencia", "favila", "fsalazar","ddiaz","csanchez", "mperea"},
-    "ut":  {"aavila", "csanchez", "mperea"},
+    "ut":  {"aavila", "ddiaz", "csanchez", "mperea"},
     "lab": {"drivera", "mgonzalez", "csanchez", "ddiaz", "mperea"},
 }
 
