@@ -150,9 +150,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 AREA_ACL = {
-    "da":  {"sperez", "pvalencia", "favila", "fsalazar","ddiaz","csanchez", "mperea"},
-    "ut":  {"aavila", "ddiaz", "csanchez", "mperea"},
-    "lab": {"drivera", "mgonzalez", "csanchez", "ddiaz", "mperea"},
+    "da":  {"sperez", "pvalencia", "favila", "fsalazar","ddiaz","csanchez", "mperea","mpazos"},
+    "ut":  {"aavila", "ddiaz", "csanchez", "mperea","mpazos"},
+    "lab": {"drivera", "mgonzalez", "csanchez", "ddiaz", "mperea","mpazos"},
 }
 
 AREA_HOME_URLNAME = {
