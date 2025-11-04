@@ -22,4 +22,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('usuarios/', include('usuarios.urls')),
     path('menu/', include('minutario.urls')),
+    path('minutarioDA/', include('minutarioDA.urls')),
+    path('minutarioLAB/', include('minutarioLAB.urls')),
+    path('minutarioUT/', include('minutarioUT.urls')),
 ]

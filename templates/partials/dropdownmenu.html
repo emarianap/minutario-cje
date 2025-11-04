@@ -1,0 +1,21 @@
+{# en tu vista de "minutero" #}
+<div class="w-100 d-flex justify-content-end mt-3" style="margin-bottom: -3%; maringin-end: 2%">
+  {% with uname=request.session.uname|lower areas=request.session.areas %}
+  <div class="dropdown me-5" style="width: 180px;">
+    <button class="btn btn-primary dropdown-toggle w-100 px-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      Minutario
+    </button>
+    <ul class="dropdown-menu">
+      {% if 'da' in areas or uname == 'admin' %}
+        <li><a class="dropdown-item" href="{% url 'minutarioDA' %}">Minutario DA</a></li>
+      {% endif %}
+      {% if 'ut' in areas or uname == 'admin' %}
+        <li><a class="dropdown-item" href="{% url 'minutarioUT' %}">UT</a></li>
+      {% endif %}
+      {% if 'lab' in areas or uname == 'admin' %}
+        <li><a class="dropdown-item" href="{% url 'minutarioLAB' %}">Laboral</a></li>
+      {% endif %}
+    </ul>
+  </div>
+  {% endwith %}
+</div>

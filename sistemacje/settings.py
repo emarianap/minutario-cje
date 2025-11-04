@@ -46,6 +46,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'login',
     'minutario',
+    'minutarioDA',
+    'minutarioLAB',
+    'minutarioUT',
     'usuarios',
 ]
 
@@ -86,10 +89,10 @@ WSGI_APPLICATION = 'sistemacje.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "db_minutero",
+        "NAME": "db_minutero_dev",
         "USER": "postgres",
-        "PASSWORD": "dbcje@2026!",
-        "HOST": "192.168.1.67",
+        "PASSWORD": "root",
+        "HOST": "localhost",
         "PORT": "5432",
         "OPTIONS": {
             "sslmode": "prefer",      
@@ -144,3 +147,19 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+AREA_ACL = {
+    "da":  {"sperez", "pvalencia", "favila", "fsalazar","ddiaz","csanchez", "mperea"},
+    "ut":  {"aavila", "csanchez", "mperea"},
+    "lab": {"drivera", "mgonzalez", "csanchez", "ddiaz", "mperea"},
+}
+
+AREA_HOME_URLNAME = {
+    "da":  "minutarioDA",
+    "ut":  "minutarioUT",
+    "lab": "minutarioLAB",
+}
+
+
+

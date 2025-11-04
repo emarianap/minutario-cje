@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <title>Minutario DA</title>
+  {% load static %}
+  <link rel="icon" href="{% static 'icono.ico' %}?v=3" type="image/x-icon" sizes="32x32">
+<style>
+  /* --- Tabla --- */
+  .table-fixed{
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px; /* solo separación vertical */
+  }
+
+  /* Distribución exacta (suma 100%) */
+  th.col-fecha,   td.col-fecha   { width: 10%; }
+  th.col-tipo,    td.col-tipo    { width: 10%; }
+  th.col-oficio,  td.col-oficio  { width: 10%; }
+  th.col-enviado, td.col-enviado { width: 10%; }
+  th.col-dep,     td.col-dep     { width: 15%;  }
+  th.col-asunto,  td.col-asunto  { width: 35%; }
+  th.col-elaboro, td.col-elaboro { width: 10%; }
+
+  /* Ajustes por columna */
+  th.col-fecha, td.col-fecha{
+    white-space: nowrap;           /* no se corte */
+    font-variant-numeric: tabular-nums;
+  }
+
+  th.col-dep, td.col-dep{
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;      /* “…” si se pasa */
+    text-align: left;              /* pegado a la izq */
+    padding-left: .5rem;
+    padding-right: .5rem;
+  }
+
+  /* Centrar ELABORÓ */
+  th.col-elaboro, td.col-elaboro{
+    text-align: center;
+  }
+
+  /* Celdas generales */
+  th, td{
+    vertical-align: middle;
+    padding: .75rem;
+  }
+
+  /* Encabezado */
+  thead{
+    background-color: rgb(255,166,0);
+    color: #212529;
+  }
+  thead th{
+    font-weight: 600;
+    font-size: .9rem;
+    border: none;
+    text-align: left;
+  }
+  thead th.col-elaboro{ text-align: center; }
+
+  /* Cuerpo */
+  tbody tr{
+    border-bottom: 1px solid #e4e4e4;
+    transition: background-color .2s ease-in-out;
+  }
+  tbody tr:hover{ background-color: #fff7e6; }
+
+
+
+  /* ASUNTO con saltos controlados */
+  td.col-asunto p{
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.25rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Filtros y botones */
+  .filters-row{ align-items: end; }
+  .btn-block-sm{ width: 100%; }
+  @media (min-width: 576px){ .btn-block-sm{ width: auto; } }
+
+  /* Responsive suave */
+  @media (max-width: 992px){
+    .table-fixed th, .table-fixed td{ font-size: .85rem; }
+    td.col-asunto p{ font-size: .85rem; }
+  }
+</style>
+
+
+
+</head>
+<body class="bg-body-secondary">
+
+{% include 'partials/navbar.html' with title="Minutario DA" subtitle="Lista de Minutas" %}
+{% include 'partials/dropdownmenu.html' %}
+
+{% if folio_ok %}
+<!-- Modal Folio Creado -->
+<div class="modal fade" id="folioModal" tabindex="-1" aria-labelledby="folioModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title" id="folioModalLabel">
+          <i class="bi bi-check-circle me-2"></i>Minuta creada
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center py-2">
+          <div class="text-secondary mb-2">Número de folio</div>
+          <div class="display-6 fw-bold">{{ folio_ok }}</div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0 d-flex justify-content-center gap-2">
+        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">Aceptar</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Auto-abrir el modal solo si existe folio_ok
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('folioModal');
+    if (el) {
+      var modal = new bootstrap.Modal(el);
+      modal.show();
+    }
+  });
+</script>
+{% endif %}
+
+
+
+<main class="flex-grow-1 py-3">
+
+  <!-- FILTROS -->
+  <div class="container-fluid px-5 p-5 p-lg-5" style="margin-bottom:-3%; margin-top:-2%;">
+    <form id="searchForm" method="get" action="{% url 'minutarioDA' %}">
+      <div class="row g-3 filters-row">
+
+        <div class="col-6 col-sm-6 col-md-4 col-lg-2">
+          <label class="form-label fw-semibold text-secondary">No. de Oficio</label>
+          <input type="text" class="form-control" placeholder="Ej. 2025-001" name="oficio" value="{{ request.GET.oficio }}">
+        </div>
+
+        <div class="col-6 col-sm-6 col-md-4 col-lg-2">
+          <label class="form-label fw-semibold text-secondary">Enviado a</label>
+          <input type="text" class="form-control" placeholder="Nombre / Área" name="enviado_a" value="{{ request.GET.enviado_a }}">
+        </div>
+
+        <div class="col-6 col-sm-6 col-md-4 col-lg-2">
+          <label class="form-label fw-semibold text-secondary">Dependencia</label>
+          <input type="text" class="form-control" placeholder="Dependencia" name="dependencia" value="{{ request.GET.dependencia }}">
+        </div>
+
+        <div class="col-6 col-sm-6 col-md-4 col-lg-2">
+          <label class="form-label fw-semibold text-secondary">Desde</label>
+          <input type="date" class="form-control" name="desde" value="{{ request.GET.desde }}">
+        </div>
+
+        <div class="col-6 col-sm-6 col-md-4 col-lg-2">
+          <label class="form-label fw-semibold text-secondary">Hasta</label>
+          <input type="date" class="form-control" name="hasta" value="{{ request.GET.hasta }}">
+        </div>
+
+        <!-- Botones -->
+        <div class="col-12 col-md-4 col-lg-2 ms-md-auto d-flex gap-2 justify-content-between justify-content-md-end">
+          <button type="submit" class="btn btn-primary btn-block-sm">
+            <i class="bi bi-search me-1"></i> Buscar
+          </button>
+          <a id="clearButton" class="btn btn-outline-secondary fw-semibold btn-block-sm" href="{% url 'minutarioDA' %}">
+            Limpiar
+          </a>
+        </div>
+
+      </div>
+    </form>
+  </div>
+
+  <!-- LISTA -->
+  <div class="card border-0 rounded-4 shadow-sm m-4 m-lg-4 p-4 p-lg-4 position-relative">
+    <div class="d-flex justify-content-end">
+      <a href="{% url 'nuevaminutaDA' %}" class="btn btn-outline-success mb-1">
+        <i class="bi bi-plus-lg me-2"></i> Crear Nueva Minuta
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <div class="card-body p-2">
+        <table class="table table-hover bg-white table-fixed">
+            <thead style="background-color: rgb(255, 166, 0);">
+            <tr>
+              <th scope="col" class="col-fecha">FECHA</th>
+              <th scope="col" class="col-tipo text-nowrap">TIPO</th>
+              <th scope="col" class="col-oficio">NO. DE OF</th>
+              <th scope="col" class="col-enviado">ENVIADO A</th>
+              <th scope="col" class="col-dep">DEPENDENCIA</th>
+              <th scope="col" class="col-asunto">ASUNTO</th>
+              <th scope="col" class="col-elaboro">ELABORÓ</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for m in minutas %}
+            <tr>
+              <td class="col-fecha"><span class="">{{ m.fecha|date:"d/m/Y" }}</span></td>
+              <td class="col-tipo"><span class="">{{ m.tipo_oficio }}</span></td>
+              <td class="col-oficio"><p class="mb-0 fw-bold">{{ m.numero_oficio }}</p></td>
+              <td class="col-enviado"><p class="mb-0">{{ m.enviado_a }}</p></td>
+              <td class="col-dep"><p class="mb-0">{{ m.dependencia }}</p></td>
+              <td class="col-asunto"><p>{{ m.asunto }}</p></td>
+              <td class="col-elaboro"><p class="mb-0 fw-bold">{{ m.elaboro }}</p></td>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="text-center text-secondary py-4">
+                  <i class="bi bi-inbox me-2"></i>
+                  No hay registros.
+                </td>
+              </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINACIÓN -->
+      {% if total > 0 %}
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 px-2 pb-2">
+        <div class="text-secondary small">
+          Mostrando <strong>{{ page_obj.start_index }}</strong>–<strong>{{ page_obj.end_index }}</strong> de <strong>{{ total }}</strong>
+        </div>
+        <nav aria-label="Paginación">
+          <ul class="pagination mb-0">
+            <li class="page-item {% if page_obj.number == 1 %}disabled{% endif %}">
+              {% if page_obj.number == 1 %}
+                <span class="page-link" aria-hidden="true">&laquo;&laquo;</span>
+              {% else %}
+                <a class="page-link" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page=1" aria-label="Primera">
+                  <span aria-hidden="true">&laquo;&laquo;</span>
+                </a>
+              {% endif %}
+            </li>
+            <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+              {% if page_obj.has_previous %}
+                <a class="page-link" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Anterior">
+                  <span aria-hidden="true">&laquo;</span>
+                </a>
+              {% else %}
+                <span class="page-link" aria-hidden="true">&laquo;</span>
+              {% endif %}
+            </li>
+            {% for num in page_window %}
+              <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                {% if page_obj.number == num %}
+                  <span class="page-link">{{ num }}</span>
+                {% else %}
+                  <a class="page-link" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ num }}">{{ num }}</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+            <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+              {% if page_obj.has_next %}
+                <a class="page-link" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="Siguiente">
+                  <span aria-hidden="true">&raquo;</span>
+                </a>
+              {% else %}
+                <span class="page-link" aria-hidden="true">&raquo;</span>
+              {% endif %}
+            </li>
+            <li class="page-item {% if page_obj.number == paginator.num_pages %}disabled{% endif %}">
+              {% if page_obj.number == paginator.num_pages %}
+                <span class="page-link" aria-hidden="true">&raquo;&raquo;</span>
+              {% else %}
+                <a class="page-link" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ paginator.num_pages }}" aria-label="Última">
+                  <span aria-hidden="true">&raquo;&raquo;</span>
+                </a>
+              {% endif %}
+            </li>
+          </ul>
+        </nav>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="text-center my-3">
+    <a
+      class="btn btn-primary px-4"
+      href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page_obj.number }}&export=csv"
+    >
+      <i class="bi bi-download me-2"></i> Descargar Registros en Excel
+    </a>
+  </div>
+
+
+</main>
+
+<script src="{% static 'JS/script.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>

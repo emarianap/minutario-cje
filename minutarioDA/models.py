@@ -1,0 +1,25 @@
+from django.db import models
+
+class MinutaDA(models.Model):
+    numero_oficio = models.CharField(max_length=20, unique=True)
+    tipo_oficio = models.CharField(max_length=50)
+    fecha = models.DateField()
+    enviado_a = models.CharField(max_length=200)
+    dependencia = models.CharField(max_length=200)
+    elaboro = models.CharField(max_length=150)
+    asunto = models.TextField(max_length=500)
+
+    class Meta:
+        db_table = 'minutario_minutaDA'  # opcional, pero ayuda a fijar el nombre
+
+    def __str__(self):
+        return f"{self.numero_oficio} - {self.asunto[:50]}"
+
+
+
+class MinutaSerieDA(models.Model):
+    year = models.PositiveIntegerField(unique=True)
+    seq = models.PositiveIntegerField(default=0)  # último número usado ese año
+
+    def __str__(self):
+        return f"{self.year}: {self.seq}"
