@@ -26,14 +26,15 @@ SECRET_KEY = 'django-insecure-gfvdy=cq!evls9_p^&1c3de51y3fn_%kr683_+i*ye!o#q2#%k
 DEBUG = False
 
 
-ALLOWED_HOSTS = ["192.168.1.67", "SVR-APP", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["192.168.1.104", "SVR-APP", "localhost", "127.0.0.1"]
 
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
-    "http://192.168.1.67:8000",
+    "http://192.168.1.104:8000",
 ]
+
 
 # Application definition
 
@@ -92,7 +93,7 @@ DATABASES = {
         "NAME": "db_minutero",
         "USER": "postgres",
         "PASSWORD": "dbcje@2026!",
-        "HOST": "192.168.1.67",
+        "HOST": "192.168.1.104",
         "PORT": "5432",
         "OPTIONS": {
             "sslmode": "prefer",      

@@ -1,11 +1,12 @@
-# login/views.py
+﻿# login/views.py
 from django.shortcuts import render, redirect
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib import messages
 from usuarios.models import Usuario
 from utils import get_user_areas
 from django.conf import settings
 
-
+@ensure_csrf_cookie
 def login_view(request):
     if request.method == 'POST':
         username = (request.POST.get('username') or '').strip()

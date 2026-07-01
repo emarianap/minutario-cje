@@ -73,36 +73,87 @@ def minutarioLAB(request):
     params.pop('export', None)  # evita duplicar export
     qs_params = params.urlencode()
 
-    # --- Exportar CSV de la página actual (15 registros) ---
-    if request.GET.get('export') == 'csv':
-        import csv
+        # --- Exportar Excel de TODOS los registros filtrados ---
+    if request.GET.get('export') == 'xlsx':
         from django.http import HttpResponse
-        from django.utils.encoding import smart_str
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
         from datetime import datetime as dt
 
-        filename = f"minutario_p{page_obj.number}_{dt.now().strftime('%Y%m%d_%H%M%S')}.csv"
-        response = HttpResponse(content_type='text/csv; charset=utf-8')
-        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Minutario"
 
-        # BOM para Excel (UTF-8 con acentos)
-        response.write('\ufeff')
+        ws.merge_cells("A1:G1")
+        ws["A1"] = "MINUTARIO CJE"
+        ws["A1"].font = Font(bold=True, size=16, color="FFFFFF")
+        ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
+        ws["A1"].fill = PatternFill("solid", fgColor="1F4E78")
+        ws.row_dimensions[1].height = 28
 
-        writer = csv.writer(response)
-        # Encabezados
-        writer.writerow(['FECHA', 'TIPO', 'NO. DE OF', 'ENVIADO A', 'DEPENDENCIA', 'ASUNTO', 'ELABORÓ'])
+        ws.merge_cells("A2:G2")
+        ws["A2"] = f"Reporte generado: {dt.now().strftime('%d/%m/%Y %H:%M')}"
+        ws["A2"].font = Font(italic=True, color="666666")
+        ws["A2"].alignment = Alignment(horizontal="center")
 
-        # Solo los 15 de la página actual
-        for m in page_obj.object_list:
-            writer.writerow([
-                m.fecha.strftime('%d/%m/%Y') if m.fecha else '',
-                smart_str(m.tipo_oficio or ''),
-                smart_str(m.numero_oficio or ''),
-                smart_str(m.enviado_a or ''),
-                smart_str(m.dependencia or ''),
-                smart_str(m.asunto or ''),
-                smart_str(m.elaboro or ''),
+        headers = ["FECHA", "TIPO", "NO. DE OF", "ENVIADO A", "DEPENDENCIA", "ASUNTO", "ELABORÓ"]
+
+        ws.append([])
+        ws.append(headers)
+
+        header_row = 4
+        header_fill = PatternFill("solid", fgColor="F4B183")
+        header_font = Font(bold=True, color="000000")
+        thin = Side(style="thin", color="D9D9D9")
+        border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+        for cell in ws[header_row]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            cell.border = border
+
+        # Usa qs para exportar TODOS los registros filtrados, no solo la página actual.
+        for m in qs:
+            ws.append([
+                m.fecha.strftime("%d/%m/%Y") if m.fecha else "",
+                m.tipo_oficio or "",
+                m.numero_oficio or "",
+                m.enviado_a or "",
+                m.dependencia or "",
+                m.asunto or "",
+                m.elaboro or "",
             ])
 
+        for row in ws.iter_rows(min_row=5, max_row=ws.max_row):
+            for cell in row:
+                cell.border = border
+                cell.alignment = Alignment(vertical="top", wrap_text=True)
+
+        widths = {
+            "A": 14,
+            "B": 18,
+            "C": 18,
+            "D": 30,
+            "E": 32,
+            "F": 60,
+            "G": 20,
+        }
+
+        for col, width in widths.items():
+            ws.column_dimensions[col].width = width
+
+        ws.freeze_panes = "A5"
+        ws.auto_filter.ref = f"A4:G{ws.max_row}"
+
+        filename = f"minutario_{dt.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
+
+        response = HttpResponse(
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+        wb.save(response)
         return response
     folio_ok = request.session.pop('folio_ok', None)
     context = {
