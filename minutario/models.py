@@ -9,8 +9,11 @@ class Minuta(models.Model):
     elaboro = models.CharField(max_length=150)
     asunto = models.TextField(max_length=500)
 
+    activa = models.BooleanField(default=True)
+    motivo_cancelacion = models.TextField(blank=True, null=True)
+
     class Meta:
-        db_table = 'minutario_minuta'  # opcional, pero ayuda a fijar el nombre
+        db_table = 'minutario_minuta'
 
     def __str__(self):
         return f"{self.numero_oficio} - {self.asunto[:50]}"

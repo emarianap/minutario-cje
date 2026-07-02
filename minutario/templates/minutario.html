@@ -204,35 +204,83 @@
       <div class="card-body p-2">
         <table class="table table-hover bg-white table-fixed">
             <thead style="background-color: rgb(255, 166, 0);">
-            <tr>
-              <th scope="col" class="col-fecha">FECHA</th>
-              <th scope="col" class="col-tipo text-nowrap">TIPO</th>
-              <th scope="col" class="col-oficio">NO. DE OF</th>
-              <th scope="col" class="col-enviado">ENVIADO A</th>
-              <th scope="col" class="col-dep">DEPENDENCIA</th>
-              <th scope="col" class="col-asunto">ASUNTO</th>
-              <th scope="col" class="col-elaboro">ELABORÓ</th>
-            </tr>
-          </thead>
-          <tbody>
-          {% for m in minutas %}
-            <tr>
-              <td class="col-fecha"><span class="">{{ m.fecha|date:"d/m/Y" }}</span></td>
-              <td class="col-tipo"><span class="">{{ m.tipo_oficio }}</span></td>
-              <td class="col-oficio"><p class="mb-0 fw-bold">{{ m.numero_oficio }}</p></td>
-              <td class="col-enviado"><p class="mb-0">{{ m.enviado_a }}</p></td>
-              <td class="col-dep"><p class="mb-0">{{ m.dependencia }}</p></td>
-              <td class="col-asunto"><p>{{ m.asunto }}</p></td>
-              <td class="col-elaboro"><p class="mb-0 fw-bold">{{ m.elaboro }}</p></td>
-              {% empty %}
-              <tr>
-                <td colspan="7" class="text-center text-secondary py-4">
-                  <i class="bi bi-inbox me-2"></i>
-                  No hay registros.
-                </td>
-              </tr>
-          {% endfor %}
-          </tbody>
+        <tr>
+            <th class="col-fecha">FECHA</th>
+            <th class="col-tipo">TIPO</th>
+            <th class="col-oficio">NO. DE OF</th>
+            <th class="col-enviado">ENVIADO A</th>
+            <th class="col-dep">DEPENDENCIA</th>
+            <th class="col-asunto">ASUNTO</th>
+            <th class="col-elaboro">ELABORÓ</th>
+            <th class="text-center" style="width:90px;">ACCIONES</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        {% for m in minutas %}
+
+        <tr>
+
+            <td class="col-fecha">
+                {{ m.fecha|date:"d/m/Y" }}
+            </td>
+
+            <td class="col-tipo">
+                {{ m.tipo_oficio }}
+            </td>
+
+            <td class="col-oficio">
+                <strong>{{ m.numero_oficio }}</strong>
+            </td>
+
+            <td class="col-enviado">
+                {{ m.enviado_a }}
+            </td>
+
+            <td class="col-dep">
+                {{ m.dependencia }}
+            </td>
+
+            <td class="col-asunto">
+                {{ m.asunto }}
+            </td>
+
+            <td class="col-elaboro">
+                <strong>{{ m.elaboro }}</strong>
+            </td>
+
+            <td class="text-center">
+
+                <a href="{% url 'editar_minuta' m.id %}"
+                  class="btn btn-outline-primary btn-sm"
+                  title="Editar">
+
+                    <i class="bi bi-pencil-square"></i>
+
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+
+            <td colspan="8" class="text-center text-secondary py-4">
+
+                <i class="bi bi-inbox me-2"></i>
+
+                No hay registros.
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
         </table>
       </div>
 

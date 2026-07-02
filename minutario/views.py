@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib import messages
 from django.db import transaction
@@ -274,4 +274,28 @@ def nuevaminuta(request):
             return render(request, 'nuevaminuta.html')
 
     return render(request, 'nuevaminuta.html')
+
+@require_login
+def editar_minuta(request, id):
+    minuta = get_object_or_404(Minuta, id=id)
+
+    if request.method == "POST":
+        minuta.enviado_a = request.POST.get("enviado_a", "").strip()
+        minuta.dependencia = request.POST.get("dependencia", "").strip()
+        minuta.tipo_oficio = request.POST.get("tipo_oficio", "").strip()
+        minuta.asunto = request.POST.get("asunto", "").strip()
+
+        minuta.save()
+
+        messages.success(request, "Minuta actualizada correctamente.")
+        return redirect("minutario")
+
+    return render(
+        request,
+        "nuevaminuta.html",
+        {
+            "minuta": minuta,
+            "editar": True,
+        },
+    )
 
