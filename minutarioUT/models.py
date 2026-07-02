@@ -10,6 +10,9 @@ class MinutaUT(models.Model):
     elaboro = models.CharField(max_length=150)
     asunto = models.TextField(max_length=500)
 
+    activa = models.BooleanField(default=True)
+    motivo_cancelacion = models.TextField(blank=True, null=True)
+
     class Meta:
         db_table = 'minutario_minutaUT'  # opcional, pero ayuda a fijar el nombre
 

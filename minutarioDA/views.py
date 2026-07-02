@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib import messages
 from django.db import transaction
@@ -217,4 +217,55 @@ def nuevaminutaDA(request):
             return render(request, 'nuevaminutaDA.html')
 
     return render(request, 'nuevaminutaDA.html')
+
+@require_login
+@require_area('da')
+def editar_minutaDA(request, id):
+    minuta = get_object_or_404(MinutaDA, id=id)
+
+    if request.method == "POST":
+        minuta.tipo_oficio = request.POST.get("tipo_oficio")
+        minuta.enviado_a = request.POST.get("enviado_a")
+        minuta.dependencia = request.POST.get("dependencia")
+        minuta.asunto = request.POST.get("asunto")
+        minuta.fecha = request.POST.get("fecha")
+        minuta.save()
+
+        messages.success(request, "Minuta actualizada correctamente.")
+        return redirect("minutarioDA")
+
+    return render(request, "nuevaminutaDA.html", {
+        "minuta": minuta,
+        "editando": True,
+    })
+
+
+@require_login
+@require_area('da')
+def cancelar_minutaDA(request, id):
+    minuta = get_object_or_404(MinutaDA, id=id)
+
+    if request.method == "POST":
+        minuta.activa = False
+        minuta.motivo_cancelacion = request.POST.get("motivo_cancelacion", "").strip()
+        minuta.save()
+
+        messages.success(request, "Minuta cancelada correctamente.")
+
+    return redirect("minutarioDA")
+
+
+@require_login
+@require_area('da')
+def reactivar_minutaDA(request, id):
+    minuta = get_object_or_404(MinutaDA, id=id)
+
+    if request.method == "POST":
+        minuta.activa = True
+        minuta.motivo_cancelacion = ""
+        minuta.save()
+
+        messages.success(request, "Minuta reactivada correctamente.")
+
+    return redirect("minutarioDA")
 

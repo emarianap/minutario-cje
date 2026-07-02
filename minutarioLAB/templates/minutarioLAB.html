@@ -18,13 +18,14 @@
   }
 
   /* Distribución exacta (suma 100%) */
-  th.col-fecha,   td.col-fecha   { width: 10%; }
-  th.col-tipo,    td.col-tipo    { width: 10%; }
-  th.col-oficio,  td.col-oficio  { width: 10%; }
-  th.col-enviado, td.col-enviado { width: 10%; }
-  th.col-dep,     td.col-dep     { width: 15%;  }
-  th.col-asunto,  td.col-asunto  { width: 35%; }
-  th.col-elaboro, td.col-elaboro { width: 10%; }
+  th.col-fecha, td.col-fecha{ width: 9%; }
+  th.col-tipo, td.col-tipo{ width: 9%; }
+  th.col-oficio, td.col-oficio{ width: 10%; }
+  th.col-enviado, td.col-enviado{ width: 10%; }
+  th.col-dep, td.col-dep{ width: 14%; }
+  th.col-asunto, td.col-asunto{ width: 31%; }
+  th.col-elaboro, td.col-elaboro{ width: 8%; }
+  th.col-acciones, td.col-acciones{ width: 9%; }
 
   /* Ajustes por columna */
   th.col-fecha, td.col-fecha{
@@ -44,6 +45,10 @@
   /* Centrar ELABORÓ */
   th.col-elaboro, td.col-elaboro{
     text-align: center;
+  }
+
+  th.col-acciones, td.col-acciones{
+  text-align: center;
   }
 
   /* Celdas generales */
@@ -93,6 +98,20 @@
   @media (max-width: 992px){
     .table-fixed th, .table-fixed td{ font-size: .85rem; }
     td.col-asunto p{ font-size: .85rem; }
+  }
+
+  .minuta-cancelada{
+  background:#f5f5f5 !important;
+  opacity:.60;
+  }
+
+  .minuta-cancelada td:not(.col-acciones){
+    text-decoration: line-through;
+    color:#6c757d;
+  }
+
+  .minuta-cancelada:hover{
+    background:#ececec !important;
   }
 </style>
 
@@ -209,11 +228,12 @@
               <th scope="col" class="col-dep">DEPENDENCIA</th>
               <th scope="col" class="col-asunto">ASUNTO</th>
               <th scope="col" class="col-elaboro">ELABORÓ</th>
+              <th scope="col" class="col-acciones text-center">ACCIONES</th>
             </tr>
           </thead>
           <tbody>
           {% for m in minutas %}
-            <tr>
+            <tr {% if not m.activa %}class="minuta-cancelada"{% endif %}>
               <td class="col-fecha"><span class="">{{ m.fecha|date:"d/m/Y" }}</span></td>
               <td class="col-tipo"><span class="">{{ m.tipo_oficio }}</span></td>
               <td class="col-oficio"><p class="mb-0 fw-bold">{{ m.numero_oficio }}</p></td>
@@ -221,9 +241,33 @@
               <td class="col-dep"><p class="mb-0">{{ m.dependencia }}</p></td>
               <td class="col-asunto"><p>{{ m.asunto }}</p></td>
               <td class="col-elaboro"><p class="mb-0 fw-bold">{{ m.elaboro }}</p></td>
+              <td class="col-acciones text-center">
+                {% if m.activa %}
+                  <a href="{% url 'editar_minutaLAB' m.id %}" class="btn btn-outline-primary btn-sm" title="Editar">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+
+                  <form method="post" action="{% url 'cancelar_minutaLAB' m.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="motivo_cancelacion" value="Cancelada por administración">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm" title="Cancelar"
+                            onclick="return confirm('¿Seguro que deseas cancelar esta minuta?');">
+                      <i class="bi bi-slash-circle"></i>
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{% url 'reactivar_minutaLAB' m.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success btn-sm" title="Reactivar"
+                            onclick="return confirm('¿Deseas reactivar esta minuta?');">
+                      <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
               {% empty %}
               <tr>
-                <td colspan="7" class="text-center text-secondary py-4">
+                <td colspan="8" class="text-center text-secondary py-4">
                   <i class="bi bi-inbox me-2"></i>
                   No hay registros.
                 </td>

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib import messages
 from django.db import transaction
@@ -216,3 +216,54 @@ def nuevaminutaUT(request):
             return render(request, 'nuevaminutaUT.html')
 
     return render(request, 'nuevaminutaUT.html')
+
+@require_login
+@require_area('ut')
+def editar_minutaUT(request, id):
+    minuta = get_object_or_404(MinutaUT, id=id)
+
+    if request.method == "POST":
+        minuta.tipo_oficio = request.POST.get("tipo_oficio")
+        minuta.enviado_a = request.POST.get("enviado_a")
+        minuta.dependencia = request.POST.get("dependencia")
+        minuta.asunto = request.POST.get("asunto")
+        minuta.fecha = request.POST.get("fecha")
+        minuta.save()
+
+        messages.success(request, "Minuta actualizada correctamente.")
+        return redirect("minutarioUT")
+
+    return render(request, "nuevaminutaUT.html", {
+        "minuta": minuta,
+        "editando": True,
+    })
+
+
+@require_login
+@require_area('ut')
+def cancelar_minutaUT(request, id):
+    minuta = get_object_or_404(MinutaUT, id=id)
+
+    if request.method == "POST":
+        minuta.activa = False
+        minuta.motivo_cancelacion = request.POST.get("motivo_cancelacion", "").strip()
+        minuta.save()
+
+        messages.success(request, "Minuta cancelada correctamente.")
+
+    return redirect("minutarioUT")
+
+
+@require_login
+@require_area('ut')
+def reactivar_minutaUT(request, id):
+    minuta = get_object_or_404(MinutaUT, id=id)
+
+    if request.method == "POST":
+        minuta.activa = True
+        minuta.motivo_cancelacion = ""
+        minuta.save()
+
+        messages.success(request, "Minuta reactivada correctamente.")
+
+    return redirect("minutarioUT")

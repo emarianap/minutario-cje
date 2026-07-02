@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -8,73 +7,69 @@
   <title>Minutario</title>
   {% load static %}
   <link rel="icon" href="{% static 'favicon.ico' %}?v=3" type="image/x-icon" sizes="32x32">
+
 <style>
-  /* --- Tabla --- */
   .table-fixed{
     table-layout: fixed;
     width: 100%;
     border-collapse: separate;
-    border-spacing: 0 4px; /* solo separación vertical */
+    border-spacing: 0 4px;
   }
 
-  /* Distribución exacta (suma 100%) */
-  th.col-fecha,   td.col-fecha   { width: 10%; }
-  th.col-tipo,    td.col-tipo    { width: 10%; }
-  th.col-oficio,  td.col-oficio  { width: 10%; }
-  th.col-enviado, td.col-enviado { width: 10%; }
-  th.col-dep,     td.col-dep     { width: 15%;  }
-  th.col-asunto,  td.col-asunto  { width: 35%; }
-  th.col-elaboro, td.col-elaboro { width: 10%; }
+  th.col-fecha, td.col-fecha{ width: 9%; }
+  th.col-tipo, td.col-tipo{ width: 9%; }
+  th.col-oficio, td.col-oficio{ width: 10%; }
+  th.col-enviado, td.col-enviado{ width: 10%; }
+  th.col-dep, td.col-dep{ width: 14%; }
+  th.col-asunto, td.col-asunto{ width: 31%; }
+  th.col-elaboro, td.col-elaboro{ width: 8%; }
+  th.col-acciones, td.col-acciones{ width: 9%; }
 
-  /* Ajustes por columna */
   th.col-fecha, td.col-fecha{
-    white-space: nowrap;           /* no se corte */
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
   th.col-dep, td.col-dep{
     white-space: normal;
     overflow: hidden;
-    text-overflow: ellipsis;      /* “…” si se pasa */
-    text-align: left;              /* pegado a la izq */
+    text-overflow: ellipsis;
+    text-align: left;
     padding-left: .5rem;
     padding-right: .5rem;
   }
 
-  /* Centrar ELABORÓ */
-  th.col-elaboro, td.col-elaboro{
+  th.col-elaboro, td.col-elaboro,
+  th.col-acciones, td.col-acciones{
     text-align: center;
   }
 
-  /* Celdas generales */
   th, td{
     vertical-align: middle;
     padding: .75rem;
   }
 
-  /* Encabezado */
   thead{
     background-color: rgb(255,166,0);
     color: #212529;
   }
+
   thead th{
     font-weight: 600;
     font-size: .9rem;
     border: none;
     text-align: left;
   }
-  thead th.col-elaboro{ text-align: center; }
 
-  /* Cuerpo */
   tbody tr{
     border-bottom: 1px solid #e4e4e4;
     transition: background-color .2s ease-in-out;
   }
-  tbody tr:hover{ background-color: #fff7e6; }
 
+  tbody tr:hover{
+    background-color: #fff7e6;
+  }
 
-
-  /* ASUNTO con saltos controlados */
   td.col-asunto p{
     margin: 0;
     font-size: .9rem;
@@ -84,31 +79,54 @@
     word-break: break-word;
   }
 
-  /* Filtros y botones */
-  .filters-row{ align-items: end; }
-  .btn-block-sm{ width: 100%; }
-  @media (min-width: 576px){ .btn-block-sm{ width: auto; } }
+  .filters-row{
+    align-items: end;
+  }
 
-  /* Responsive suave */
+  .btn-block-sm{
+    width: 100%;
+  }
+
+  @media (min-width: 576px){
+    .btn-block-sm{
+      width: auto;
+    }
+  }
+
   @media (max-width: 992px){
-    .table-fixed th, .table-fixed td{ font-size: .85rem; }
-    td.col-asunto p{ font-size: .85rem; }
+    .table-fixed th,
+    .table-fixed td{
+      font-size: .85rem;
+    }
+
+    td.col-asunto p{
+      font-size: .85rem;
+    }
+  }
+
+  .minuta-cancelada{
+    background:#f5f5f5 !important;
+    opacity:.60;
+  }
+
+  .minuta-cancelada td:not(.col-acciones){
+    text-decoration: line-through;
+    color:#6c757d;
+  }
+
+  .minuta-cancelada:hover{
+    background:#ececec !important;
   }
 </style>
-
-
-
 </head>
+
 <body class="bg-body-secondary">
 
 {% include 'partials/navbar.html' with title="Minutario" subtitle="Lista de Minutas" %}
 
-<!-- Dropdown MENU -->
 {% include 'partials/dropdownmenu.html' %}
 
-
 {% if folio_ok %}
-<!-- Modal Folio Creado -->
 <div class="modal fade" id="folioModal" tabindex="-1" aria-labelledby="folioModalLabel" aria-hidden="true" data-bs-backdrop="static">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content rounded-4 shadow">
@@ -133,7 +151,6 @@
 </div>
 
 <script>
-  // Auto-abrir el modal solo si existe folio_ok
   document.addEventListener('DOMContentLoaded', function () {
     var el = document.getElementById('folioModal');
     if (el) {
@@ -144,11 +161,8 @@
 </script>
 {% endif %}
 
-
-
 <main class="flex-grow-1 py-3">
 
-  <!-- FILTROS -->
   <div class="container-fluid px-5 p-5 p-lg-5" style="margin-bottom:-3%; margin-top:-2%;">
     <form id="searchForm" method="get" action="{% url 'minutario' %}">
       <div class="row g-3 filters-row">
@@ -178,11 +192,11 @@
           <input type="date" class="form-control" name="hasta" value="{{ request.GET.hasta }}">
         </div>
 
-        <!-- Botones -->
         <div class="col-12 col-md-4 col-lg-2 ms-md-auto d-flex gap-2 justify-content-between justify-content-md-end">
           <button type="submit" class="btn btn-primary btn-block-sm">
             <i class="bi bi-search me-1"></i> Buscar
           </button>
+
           <a id="clearButton" class="btn btn-outline-secondary fw-semibold btn-block-sm" href="{% url 'minutario' %}">
             Limpiar
           </a>
@@ -192,7 +206,6 @@
     </form>
   </div>
 
-  <!-- LISTA -->
   <div class="card border-0 rounded-4 shadow-sm m-4 m-lg-4 p-4 p-lg-4 position-relative">
     <div class="d-flex justify-content-end">
       <a href="{% url 'nuevaminuta' %}" class="btn btn-outline-success mb-1">
@@ -203,93 +216,73 @@
     <div class="table-responsive">
       <div class="card-body p-2">
         <table class="table table-hover bg-white table-fixed">
-            <thead style="background-color: rgb(255, 166, 0);">
-        <tr>
-            <th class="col-fecha">FECHA</th>
-            <th class="col-tipo">TIPO</th>
-            <th class="col-oficio">NO. DE OF</th>
-            <th class="col-enviado">ENVIADO A</th>
-            <th class="col-dep">DEPENDENCIA</th>
-            <th class="col-asunto">ASUNTO</th>
-            <th class="col-elaboro">ELABORÓ</th>
-            <th class="text-center" style="width:90px;">ACCIONES</th>
-        </tr>
-        </thead>
+          <thead>
+            <tr>
+              <th class="col-fecha">FECHA</th>
+              <th class="col-tipo">TIPO</th>
+              <th class="col-oficio">NO. DE OF</th>
+              <th class="col-enviado">ENVIADO A</th>
+              <th class="col-dep">DEPENDENCIA</th>
+              <th class="col-asunto">ASUNTO</th>
+              <th class="col-elaboro">ELABORÓ</th>
+              <th class="col-acciones">ACCIONES</th>
+            </tr>
+          </thead>
 
-        <tbody>
+          <tbody>
+          {% for m in minutas %}
+            <tr {% if not m.activa %}class="minuta-cancelada"{% endif %}>
+              <td class="col-fecha">{{ m.fecha|date:"d/m/Y" }}</td>
+              <td class="col-tipo">{{ m.tipo_oficio }}</td>
+              <td class="col-oficio"><strong>{{ m.numero_oficio }}</strong></td>
+              <td class="col-enviado">{{ m.enviado_a }}</td>
+              <td class="col-dep">{{ m.dependencia }}</td>
+              <td class="col-asunto"><p>{{ m.asunto }}</p></td>
+              <td class="col-elaboro"><strong>{{ m.elaboro }}</strong></td>
 
-        {% for m in minutas %}
-
-        <tr>
-
-            <td class="col-fecha">
-                {{ m.fecha|date:"d/m/Y" }}
-            </td>
-
-            <td class="col-tipo">
-                {{ m.tipo_oficio }}
-            </td>
-
-            <td class="col-oficio">
-                <strong>{{ m.numero_oficio }}</strong>
-            </td>
-
-            <td class="col-enviado">
-                {{ m.enviado_a }}
-            </td>
-
-            <td class="col-dep">
-                {{ m.dependencia }}
-            </td>
-
-            <td class="col-asunto">
-                {{ m.asunto }}
-            </td>
-
-            <td class="col-elaboro">
-                <strong>{{ m.elaboro }}</strong>
-            </td>
-
-            <td class="text-center">
-
-                <a href="{% url 'editar_minuta' m.id %}"
-                  class="btn btn-outline-primary btn-sm"
-                  title="Editar">
-
+              <td class="col-acciones">
+                {% if m.activa %}
+                  <a href="{% url 'editar_minuta' m.id %}" class="btn btn-outline-primary btn-sm" title="Editar">
                     <i class="bi bi-pencil-square"></i>
+                  </a>
 
-                </a>
-
-            </td>
-
-        </tr>
-
-        {% empty %}
-
-        <tr>
-
-            <td colspan="8" class="text-center text-secondary py-4">
-
+                  <form method="post" action="{% url 'cancelar_minuta' m.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="motivo_cancelacion" value="Cancelada por administración">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm" title="Cancelar"
+                            onclick="return confirm('¿Seguro que deseas cancelar esta minuta?');">
+                      <i class="bi bi-slash-circle"></i>
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{% url 'reactivar_minuta' m.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success btn-sm" title="Reactivar"
+                            onclick="return confirm('¿Deseas reactivar esta minuta?');">
+                      <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" class="text-center text-secondary py-4">
                 <i class="bi bi-inbox me-2"></i>
-
                 No hay registros.
-
-            </td>
-
-        </tr>
-
-        {% endfor %}
-
-        </tbody>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
         </table>
       </div>
 
-      <!-- PAGINACIÓN -->
       {% if total > 0 %}
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 px-2 pb-2">
         <div class="text-secondary small">
           Mostrando <strong>{{ page_obj.start_index }}</strong>–<strong>{{ page_obj.end_index }}</strong> de <strong>{{ total }}</strong>
         </div>
+
         <nav aria-label="Paginación">
           <ul class="pagination mb-0">
             <li class="page-item {% if page_obj.number == 1 %}disabled{% endif %}">
@@ -301,6 +294,7 @@
                 </a>
               {% endif %}
             </li>
+
             <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
               {% if page_obj.has_previous %}
                 <a class="page-link" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Anterior">
@@ -310,6 +304,7 @@
                 <span class="page-link" aria-hidden="true">&laquo;</span>
               {% endif %}
             </li>
+
             {% for num in page_window %}
               <li class="page-item {% if page_obj.number == num %}active{% endif %}">
                 {% if page_obj.number == num %}
@@ -319,6 +314,7 @@
                 {% endif %}
               </li>
             {% endfor %}
+
             <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
               {% if page_obj.has_next %}
                 <a class="page-link" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="Siguiente">
@@ -328,6 +324,7 @@
                 <span class="page-link" aria-hidden="true">&raquo;</span>
               {% endif %}
             </li>
+
             <li class="page-item {% if page_obj.number == paginator.num_pages %}disabled{% endif %}">
               {% if page_obj.number == paginator.num_pages %}
                 <span class="page-link" aria-hidden="true">&raquo;&raquo;</span>
@@ -345,14 +342,10 @@
   </div>
 
   <div class="text-center my-3">
-    <a
-      class="btn btn-primary px-4"
-      href="?{% if qs_params %}{{ qs_params }}&{% endif %}export=xlsx"
-    >
+    <a class="btn btn-primary px-4" href="?{% if qs_params %}{{ qs_params }}&{% endif %}export=xlsx">
       <i class="bi bi-download me-2"></i> Descargar Excel
     </a>
   </div>
-
 
 </main>
 

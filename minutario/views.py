@@ -299,3 +299,29 @@ def editar_minuta(request, id):
         },
     )
 
+@require_login
+def cancelar_minuta(request, id):
+    minuta = get_object_or_404(Minuta, id=id)
+
+    if request.method == "POST":
+        minuta.activa = False
+        minuta.motivo_cancelacion = request.POST.get("motivo_cancelacion", "").strip()
+        minuta.save()
+
+        messages.success(request, "Minuta cancelada correctamente.")
+        return redirect("minutario")
+
+    return redirect("minutario")
+
+@require_login
+def reactivar_minuta(request, id):
+    minuta = get_object_or_404(Minuta, id=id)
+
+    if request.method == "POST":
+        minuta.activa = True
+        minuta.motivo_cancelacion = ""
+        minuta.save()
+
+        messages.success(request, "Minuta reactivada correctamente.")
+
+    return redirect("minutario")
