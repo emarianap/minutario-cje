@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-gfvdy=cq!evls9_p^&1c3de51y3fn_%kr683_+i*ye!o#q2#%k'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 
 ALLOWED_HOSTS = ["192.168.1.104", "SVR-APP", "localhost", "127.0.0.1"]
@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'minutarioDA',
     'minutarioLAB',
     'minutarioUT',
+    'minutarioCESDTyS',
     'usuarios',
 ]
 
@@ -151,15 +152,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 AREA_ACL = {
-    "da":  {"sperez", "pvalencia", "favila", "fsalazar","ddiaz","csanchez", "mperea","mpazos"},
-    "ut":  {"aavila", "ddiaz", "csanchez", "mperea","mpazos"},
-    "lab": {"drivera", "mgonzalez", "csanchez", "ddiaz", "mperea","mpazos"},
+    "da":  {"sperez", "pvalencia", "mperea","mpazos","aaguilar", "jmota"},
+    "ut":  {"aavila", "mperea","mpazos"},
+    "lab": {"drivera", "mgonzalez", "mperea","mpazos"},
+    "cesdtys": { "mpazos", "mperea", },
 }
 
 AREA_HOME_URLNAME = {
     "da":  "minutarioDA",
     "ut":  "minutarioUT",
     "lab": "minutarioLAB",
+    "cesdtys": "minutarioCESDTyS",
 }
 
 

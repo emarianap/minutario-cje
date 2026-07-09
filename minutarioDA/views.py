@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone
 from .models import MinutaDA
-from utils import require_login, require_area
+from utils import require_login, require_area, require_minuta_admin
 from usuarios.models import Usuario
 from .models import MinutaSerieDA
 
@@ -219,6 +219,7 @@ def nuevaminutaDA(request):
     return render(request, 'nuevaminutaDA.html')
 
 @require_login
+@require_minuta_admin
 @require_area('da')
 def editar_minutaDA(request, id):
     minuta = get_object_or_404(MinutaDA, id=id)
@@ -241,6 +242,7 @@ def editar_minutaDA(request, id):
 
 
 @require_login
+@require_minuta_admin
 @require_area('da')
 def cancelar_minutaDA(request, id):
     minuta = get_object_or_404(MinutaDA, id=id)
@@ -256,6 +258,7 @@ def cancelar_minutaDA(request, id):
 
 
 @require_login
+@require_minuta_admin
 @require_area('da')
 def reactivar_minutaDA(request, id):
     minuta = get_object_or_404(MinutaDA, id=id)

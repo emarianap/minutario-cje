@@ -242,6 +242,7 @@
               <td class="col-asunto"><p>{{ m.asunto }}</p></td>
               <td class="col-elaboro"><p class="mb-0 fw-bold">{{ m.elaboro }}</p></td>
               <td class="col-acciones text-center">
+                {% if request.session.uname == "mpazos" %}
                 {% if m.activa %}
 
                     <a href="{% url 'editar_minutaUT' m.id %}"
@@ -280,9 +281,12 @@
                             <i class="bi bi-arrow-counterclockwise"></i>
                         </button>
                     </form>
-
-                {% endif %}
-            </td>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                  </td>
+                </tr>
               {% empty %}
               <tr>
                 <td colspan="8" class="text-center text-secondary py-4">

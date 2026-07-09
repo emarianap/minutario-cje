@@ -74,3 +74,21 @@ def require_area(*allowed_areas: str, allow_admin: bool = True):
             return redirect('minutario')  # o tu 403
         return _wrapped
     return deco
+
+def require_minuta_admin(view_func):
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        usuario = (request.session.get("uname") or "").lower()
+
+        if usuario not in ("mpazos", "admin"):
+            messages.error(request, "No tienes permiso para realizar esta acción.")
+
+            referer = request.META.get("HTTP_REFERER")
+            if referer:
+                return redirect(referer)
+
+            return redirect("minutario")
+
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped

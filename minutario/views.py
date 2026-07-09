@@ -6,9 +6,9 @@ from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone
 from .models import Minuta
-from utils import require_login
 from usuarios.models import Usuario
 from .models import MinutaSerie
+from utils import require_login, require_area, require_minuta_admin
 
 
 @require_login
@@ -276,6 +276,7 @@ def nuevaminuta(request):
     return render(request, 'nuevaminuta.html')
 
 @require_login
+@require_minuta_admin
 def editar_minuta(request, id):
     minuta = get_object_or_404(Minuta, id=id)
 
@@ -300,6 +301,7 @@ def editar_minuta(request, id):
     )
 
 @require_login
+@require_minuta_admin
 def cancelar_minuta(request, id):
     minuta = get_object_or_404(Minuta, id=id)
 
@@ -314,6 +316,7 @@ def cancelar_minuta(request, id):
     return redirect("minutario")
 
 @require_login
+@require_minuta_admin
 def reactivar_minuta(request, id):
     minuta = get_object_or_404(Minuta, id=id)
 

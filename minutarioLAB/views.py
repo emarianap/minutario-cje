@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone
 from .models import MinutaLAB
-from utils import require_login, require_area
+from utils import require_login, require_area, require_minuta_admin
 from usuarios.models import Usuario
 from .models import MinutaSerieLAB
 
@@ -218,6 +218,7 @@ def nuevaminutaLAB(request):
     return render(request, 'nuevaminutaLAB.html')
 
 @require_login
+@require_minuta_admin
 @require_area('lab')
 def editar_minutaLAB(request, id):
     minuta = get_object_or_404(MinutaLAB, id=id)
@@ -240,6 +241,7 @@ def editar_minutaLAB(request, id):
 
 
 @require_login
+@require_minuta_admin
 @require_area('lab')
 def cancelar_minutaLAB(request, id):
     minuta = get_object_or_404(MinutaLAB, id=id)
@@ -255,6 +257,7 @@ def cancelar_minutaLAB(request, id):
 
 
 @require_login
+@require_minuta_admin
 @require_area('lab')
 def reactivar_minutaLAB(request, id):
     minuta = get_object_or_404(MinutaLAB, id=id)

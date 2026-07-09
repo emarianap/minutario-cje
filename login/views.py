@@ -1,10 +1,9 @@
-﻿# login/views.py
-from django.shortcuts import render, redirect
+﻿from django.shortcuts import render, redirect
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib import messages
 from usuarios.models import Usuario
 from utils import get_user_areas
-from django.conf import settings
+
 
 @ensure_csrf_cookie
 def login_view(request):
@@ -13,20 +12,32 @@ def login_view(request):
         password = request.POST.get('password', '')
 
         usuario = Usuario.objects.filter(username=username, is_active=True).first()
+
         if usuario and usuario.check_password(password):
             request.session['uid'] = usuario.id
             request.session['uname'] = usuario.username
 
-            areas = list(get_user_areas(usuario.username))  # p.ej. ['da','ut']
+            areas = list(get_user_areas(usuario.username))
             request.session['areas'] = areas
-            request.session['area'] = areas[0] if areas else None  # back-compat opcional
+            request.session['area'] = areas[0] if areas else None
 
             request.session.set_expiry(3600)
 
             if (usuario.username or "").lower() == 'admin':
                 return redirect('usuarios:listar')
 
-            # Siempre al home común (minutero)
+            if 'da' in areas:
+                return redirect('minutarioDA')
+
+            if 'ut' in areas:
+                return redirect('minutarioUT')
+
+            if 'lab' in areas:
+                return redirect('minutarioLAB')
+            
+            if 'cesdtys' in areas:
+             return redirect('minutarioCESDTyS')
+
             return redirect('minutario')
 
         messages.error(request, 'Usuario o contraseña incorrectos.')

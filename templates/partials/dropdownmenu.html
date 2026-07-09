@@ -6,15 +6,25 @@
       Minutario
     </button>
     <ul class="dropdown-menu">
+
+      <li><a class="dropdown-item" href="{% url 'minutario' %}">Minutario General</a></li>
+
       {% if 'da' in areas or uname == 'admin' %}
         <li><a class="dropdown-item" href="{% url 'minutarioDA' %}">Minutario DA</a></li>
       {% endif %}
+
       {% if 'ut' in areas or uname == 'admin' %}
         <li><a class="dropdown-item" href="{% url 'minutarioUT' %}">UT</a></li>
       {% endif %}
+
       {% if 'lab' in areas or uname == 'admin' %}
         <li><a class="dropdown-item" href="{% url 'minutarioLAB' %}">Laboral</a></li>
       {% endif %}
+
+      {% if 'cesdtys' in areas or uname == 'admin' %}
+        <li><a class="dropdown-item" href="{% url 'minutarioCESDTyS' %}">CESDTyS</a></li>
+      {% endif %}
+
     </ul>
   </div>
   {% endwith %}

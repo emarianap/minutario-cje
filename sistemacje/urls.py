@@ -25,4 +25,5 @@ urlpatterns = [
     path('minutarioDA/', include('minutarioDA.urls')),
     path('minutarioLAB/', include('minutarioLAB.urls')),
     path('minutarioUT/', include('minutarioUT.urls')),
+    path('minutarioCESDTyS/', include('minutarioCESDTyS.urls')),
 ]

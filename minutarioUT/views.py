@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.utils import timezone
 from .models import MinutaUT
-from utils import require_login, require_area
+from utils import require_login, require_area, require_minuta_admin
 from usuarios.models import Usuario
 from .models import MinutaSerieUT
 
@@ -219,6 +219,7 @@ def nuevaminutaUT(request):
 
 @require_login
 @require_area('ut')
+@require_minuta_admin
 def editar_minutaUT(request, id):
     minuta = get_object_or_404(MinutaUT, id=id)
 
@@ -241,6 +242,7 @@ def editar_minutaUT(request, id):
 
 @require_login
 @require_area('ut')
+@require_minuta_admin
 def cancelar_minutaUT(request, id):
     minuta = get_object_or_404(MinutaUT, id=id)
 
@@ -256,6 +258,7 @@ def cancelar_minutaUT(request, id):
 
 @require_login
 @require_area('ut')
+@require_minuta_admin
 def reactivar_minutaUT(request, id):
     minuta = get_object_or_404(MinutaUT, id=id)
 
