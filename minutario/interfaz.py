@@ -96,7 +96,21 @@ def ui_render(request, template_name, context=None, *args, **kwargs):
         if context.get('folio_ok'):
             ui['new_id'] = model.objects.filter(numero_oficio=context['folio_ok']).values_list('pk', flat=True).first()
     names = {'q': 'Búsqueda', 'oficio': 'Folio', 'enviado_a': 'Destinatario', 'dependencia': 'Dependencia', 'desde': 'Desde', 'hasta': 'Hasta', 'year': 'Año', 'elaboro': 'Elaboró', 'estado': 'Mostrar'}
-    ui['filters'] = [{'label': title, 'value': request.GET.get(key)} for key, title in names.items() if request.GET.get(key)]
+    ui['filters'] = []
+    for key, title in names.items():
+        value = request.GET.get(key)
+        if not value:
+            continue
+        remaining = request.GET.copy()
+        remaining.pop(key, None)
+        remaining.pop('page', None)
+        remaining.pop('export', None)
+        query = remaining.urlencode()
+        ui['filters'].append({
+            'label': title, 'value': value,
+            'remove_url': ui['list_url'] + ('?' + query if query else ''),
+        })
+    ui['filter_count'] = len(ui['filters'])
     ui['filters_open'] = any(request.GET.get(k) for k in ('oficio', 'enviado_a', 'dependencia', 'desde', 'hasta', 'elaboro', 'estado'))
     context['ui'] = ui
     context['editando'] = is_edit

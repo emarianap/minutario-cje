@@ -1,29 +1,30 @@
 {% extends 'minutario_ui/base.html' %}
 {% block title %}Minutario · {{ ui.area }}{% endblock %}
+{% block page_class %}list-page{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">CONSEJERÍA JURÍDICA DEL ESTADO</p><h1>Minutario</h1><p class="subtitle">Oficios · {{ ui.area }}</p></div><div class="heading-actions">
+<div class="page-heading list-heading"><div class="list-title"><h1>Minutario</h1><span class="area-title">{{ ui.area }}</span></div><div class="heading-actions">
 <a class="button secondary" href="?{% if qs_params %}{{ qs_params }}&amp;{% endif %}export=xlsx">{% include 'minutario_ui/icon.html' with name='download' %}<span>Exportar Excel</span></a>
 <a class="button primary" href="{{ ui.new_url }}">{% include 'minutario_ui/icon.html' with name='plus' %}Nuevo oficio</a></div></div>
 {% include 'minutario_ui/navigation.html' %}
 <form class="search-panel" method="get" action="{{ ui.list_url }}" role="search">
 <div class="search-toolbar"><div class="search-field">{% include 'minutario_ui/icon.html' with name='search' %}<label class="sr-only" for="search">Buscar en el minutario</label><input id="search" type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Buscar folio, destinatario o asunto…"></div>
-<label class="sr-only" for="year">Año</label><select name="year" id="year" class="year-select"><option value="">Todos los años</option>{% for year in ui.years %}<option value="{{ year }}" {% if request.GET.year == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select><button type="submit" class="button secondary">Buscar</button></div>
-<details class="filters" {% if ui.filters_open %}open{% endif %}><summary class="button secondary">{% include 'minutario_ui/icon.html' with name='filter' %}Filtros</summary><div class="filter-grid">
+<label class="sr-only" for="year">Año</label><select name="year" id="year" class="year-select"><option value="">Todos los años</option>{% for year in ui.years %}<option value="{{ year }}" {% if request.GET.year == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select><button type="submit" class="button primary search-submit">Buscar</button></div>
+<details class="filters" {% if ui.filters_open %}open{% endif %}><summary class="button secondary">{% include 'minutario_ui/icon.html' with name='filter' %}Filtros{% if ui.filter_count %}<span class="filter-count">{{ ui.filter_count }}</span>{% endif %}</summary><div class="filter-grid">
 <div class="field"><label for="oficio">Folio</label><input id="oficio" name="oficio" value="{{ request.GET.oficio|default:'' }}" placeholder="Número de oficio"></div>
 <div class="field"><label for="enviado">Destinatario</label><input id="enviado" name="enviado_a" value="{{ request.GET.enviado_a|default:'' }}"></div>
 <div class="field"><label for="dependencia">Dependencia</label><input id="dependencia" name="dependencia" value="{{ request.GET.dependencia|default:'' }}"></div>
 <div class="field"><label for="desde">Desde</label><input type="date" id="desde" name="desde" value="{{ request.GET.desde|default:'' }}"></div>
 <div class="field"><label for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="{{ request.GET.hasta|default:'' }}"></div>
 <div class="field"><label for="author">Elaboró</label><select name="elaboro" id="author"><option value="">Todos</option>{% for author in ui.authors %}<option value="{{ author }}" {% if request.GET.elaboro == author %}selected{% endif %}>{{ author }}</option>{% endfor %}</select></div>
-<div class="field"><label for="estado">Mostrar</label><select id="estado" name="estado"><option value="">Todos los oficios</option><option value="vigentes" {% if request.GET.estado == 'vigentes' %}selected{% endif %}>Sin cancelar</option><option value="cancelados" {% if request.GET.estado == 'cancelados' %}selected{% endif %}>Cancelados</option></select></div>
+<div class="field state-field"><label for="estado">Mostrar</label><select id="estado" name="estado"><option value="">Todos los oficios</option><option value="vigentes" {% if request.GET.estado == 'vigentes' %}selected{% endif %}>Sin cancelar</option><option value="cancelados" {% if request.GET.estado == 'cancelados' %}selected{% endif %}>Cancelados</option></select></div>
 <div class="filter-actions"><a class="button quiet" href="{{ ui.list_url }}">Limpiar</a><button type="submit" class="button primary">Aplicar filtros</button></div></div></details>
+{% if ui.filters %}<div class="applied-filters" aria-label="Filtros aplicados">{% for filter in ui.filters %}<a class="filter-chip" href="{{ filter.remove_url }}" aria-label="Quitar filtro {{ filter.label }}: {{ filter.value }}"><span>{{ filter.label }}: {{ filter.value }}</span>{% include 'minutario_ui/icon.html' with name='close' %}</a>{% endfor %}<a class="clear-filters" href="{{ ui.list_url }}">Limpiar</a></div>{% endif %}
 </form>
-{% if ui.filters %}<div class="applied-filters" aria-label="Filtros aplicados">{% for filter in ui.filters %}<span>{{ filter.label }}: {{ filter.value }}</span>{% endfor %}<a href="{{ ui.list_url }}">Limpiar filtros</a></div>{% endif %}
 <section class="surface table-surface" aria-label="Oficios de {{ ui.area }}">
 {% if minutas %}<table class="records-table"><caption class="sr-only">Oficios del minutario {{ ui.area }}</caption><colgroup><col class="col-folio"><col class="col-date"><col class="col-person"><col class="col-dep"><col><col class="col-author"><col class="col-actions"></colgroup><thead><tr><th scope="col">Folio</th><th scope="col">Fecha</th><th scope="col">Destinatario</th><th scope="col">Dependencia</th><th scope="col">Asunto</th><th scope="col">Elaboró</th><th scope="col"><span class="sr-only">Opciones</span></th></tr></thead><tbody>
 {% for m in minutas %}<tr id="oficio-{{ m.pk }}" class="{% if not m.activa %}is-cancelled {% endif %}{% if m.pk == ui.new_id %}is-new{% endif %}">
 <td class="folio-cell" data-label="Folio"><a href="{% url ui.detail_route m.pk %}?volver={{ request.get_full_path|urlencode }}">{{ m.numero_oficio }}</a><small class="record-type">{{ m.tipo_oficio }}</small></td>
-<td class="date-cell" data-label="Fecha">{{ m.fecha|date:'d M Y' }}</td><td data-label="Destinatario">{{ m.enviado_a }}</td><td data-label="Dependencia">{{ m.dependencia }}</td><td class="subject-cell" data-label="Asunto">{{ m.asunto }}</td><td class="author-cell" data-label="Elaboró">{{ m.elaboro }}</td>
+<td class="date-cell" data-label="Fecha">{{ m.fecha|date:'d M Y' }}</td><td data-label="Destinatario">{{ m.enviado_a }}</td><td data-label="Dependencia">{{ m.dependencia }}</td><td class="subject-cell" data-label="Asunto"><span class="subject-preview" title="{{ m.asunto }}">{{ m.asunto }}</span></td><td class="author-cell" data-label="Elaboró">{{ m.elaboro }}</td>
 <td class="actions-cell"><details class="row-menu menu"><summary class="icon-button" aria-label="Opciones de {{ m.numero_oficio }}">{% include 'minutario_ui/icon.html' with name='more' %}</summary><div class="menu-panel">
 <a href="{% url ui.detail_route m.pk %}?volver={{ request.get_full_path|urlencode }}">{% include 'minutario_ui/icon.html' with name='eye' %}Ver detalle</a>
 <button type="button" data-copy="{{ m.numero_oficio }}">{% include 'minutario_ui/icon.html' with name='copy' %}<span data-copy-label>Copiar folio</span></button>

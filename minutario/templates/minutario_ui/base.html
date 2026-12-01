@@ -5,8 +5,8 @@
   <meta name="theme-color" content="#075b2a">
   <title>{% block title %}Minutario{% endblock %} · Consejería Jurídica</title>
   <link rel="icon" href="{% static 'favicon.ico' %}">
-  <link rel="stylesheet" href="{% static 'minutario_ui/interfaz.css' %}?v=20261130-1">
-  <script defer src="{% static 'minutario_ui/interfaz.js' %}?v=20261130-1"></script>
+  <link rel="stylesheet" href="{% static 'minutario_ui/interfaz.css' %}?v=20261201-2">
+  <script defer src="{% static 'minutario_ui/interfaz.js' %}?v=20261201-2"></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% include 'minutario_ui/symbols.html' %}
@@ -25,7 +25,7 @@
 {% block messages %}{% include 'minutario_ui/messages.html' %}{% endblock %}
 {% block content %}{% endblock %}
 </main>
-{% block footer %}{% endblock %}
+{% block footer %}<footer class="institutional-footer"><img src="{% static 'cover.png' %}" alt="" width="1907" height="144"></footer>{% endblock %}
 <div class="sr-only" aria-live="polite" id="copy-feedback"></div>
 <dialog class="dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
   <div class="dialog-content"><h2 id="confirm-title">Confirmar acción</h2><p id="confirm-text"></p>
