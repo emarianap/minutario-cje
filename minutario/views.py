@@ -14,6 +14,7 @@ from utils import require_login, require_area, require_minuta_admin
 @require_login
 def minutario(request):
     qs = Minuta.objects.all().order_by('-fecha', '-id')
+    qs = ui_filter_queryset(request, qs)
 
     # --- Parámetros de búsqueda ---
     oficio = (request.GET.get('oficio') or '').strip()
@@ -244,87 +245,148 @@ def generar_numero_oficio():
 
 @require_login
 def nuevaminuta(request):
+    from django.core.exceptions import ValidationError
+    m = Minuta(fecha=timezone.localdate())
     if request.method == 'POST':
-        uid = request.session.get('uid')
-        usuario = Usuario.objects.filter(id=uid).first()
+        usuario = Usuario.objects.filter(id=request.session.get('uid'), is_active=True).first()
         if not usuario:
             messages.error(request, 'Tu sesión ha expirado. Inicia sesión nuevamente.')
             return redirect('login:login')
-
-        tipo = (request.POST.get('tipo_oficio') or '').strip()
-        if not tipo:
-            messages.error(request, 'Selecciona el tipo de oficio.')
-            return render(request, 'nuevaminuta.html')  # re-muestra el form
-
+        for campo in ('tipo_oficio', 'enviado_a', 'dependencia', 'asunto'):
+            setattr(m, campo, (request.POST.get(campo) or '').strip())
+        m.elaboro = usuario.username
         try:
-            m = Minuta(
-                fecha=timezone.localdate(),
-                enviado_a=(request.POST.get('enviado_a') or '').strip(),
-                dependencia=(request.POST.get('dependencia') or '').strip(),
-                tipo_oficio=tipo,
-                elaboro=usuario.username,
-                asunto=(request.POST.get('asunto') or '').strip(),
-                numero_oficio=generar_numero_oficio(),
-            )
-            m.save()
+            if len(m.asunto) > Minuta._meta.get_field('asunto').max_length:
+                raise ValidationError('El asunto no puede exceder 500 caracteres.')
+            # Validar primero; después guardar contador y minuta en una sola transacción.
+            m.full_clean(exclude=['numero_oficio'])
+            with transaction.atomic():
+                m.numero_oficio = generar_numero_oficio()
+                m.full_clean()
+                m.save(force_insert=True)
             request.session['folio_ok'] = m.numero_oficio
             return redirect('minutario')
-        except Exception as e:
-            messages.error(request, f'Error al guardar la minuta: {e}')
-            return render(request, 'nuevaminuta.html')
-
-    return render(request, 'nuevaminuta.html')
+        except ValidationError as exc:
+            messages.error(request, ' '.join(exc.messages))
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception('No se pudo guardar la minuta CJE')
+            messages.error(request, 'No se pudo guardar la minuta. No se consumió un nuevo número. Si ya enviaste otra solicitud, revisa el listado antes de repetirla.')
+    return render(request, 'nuevaminuta.html', {'minuta': m, 'editando': False})
 
 @require_login
 @require_minuta_admin
 def editar_minuta(request, id):
+    from django.core.exceptions import ValidationError
+    from django.db.models import Q
+    from .folio_admin import es_ultimo_liberable, archivar_operacion
+
     minuta = get_object_or_404(Minuta, id=id)
+    if request.method == 'POST':
+        try:
+            with transaction.atomic():
+                minuta = Minuta.objects.select_for_update().get(pk=id)
+                anterior_elaboro = minuta.elaboro
+                nuevo_elaboro = (request.POST.get('elaboro') or anterior_elaboro).strip()
+                if nuevo_elaboro != anterior_elaboro and not Usuario.objects.filter(
+                    username=nuevo_elaboro, is_active=True
+                ).exists():
+                    raise ValidationError('Selecciona un usuario activo para Elaboró.')
+                if nuevo_elaboro != anterior_elaboro:
+                    archivar_operacion(
+                        'CAMBIAR_ELABORO', request.session.get('uname'),
+                        'Corrección administrativa de Elaboró', [minuta],
+                        elaboro_nuevo=nuevo_elaboro,
+                    )
+                for campo in ('enviado_a', 'dependencia', 'tipo_oficio', 'asunto'):
+                    setattr(minuta, campo, (request.POST.get(campo) or '').strip())
+                minuta.elaboro = nuevo_elaboro
+                if len(minuta.asunto) > Minuta._meta.get_field('asunto').max_length:
+                    raise ValidationError('El asunto no puede exceder 500 caracteres.')
+                minuta.full_clean()
+                minuta.save(update_fields=[
+                    'enviado_a', 'dependencia', 'tipo_oficio', 'asunto', 'elaboro'
+                ])
+            messages.success(request, 'Minuta actualizada correctamente.')
+            return ui_redirect_back(request, '')
+        except ValidationError as exc:
+            messages.error(request, ' '.join(exc.messages))
+        except OSError:
+            messages.error(request, 'No se pudo guardar la constancia. No se aplicaron cambios.')
 
-    if request.method == "POST":
-        minuta.enviado_a = request.POST.get("enviado_a", "").strip()
-        minuta.dependencia = request.POST.get("dependencia", "").strip()
-        minuta.tipo_oficio = request.POST.get("tipo_oficio", "").strip()
-        minuta.asunto = request.POST.get("asunto", "").strip()
-
-        minuta.save()
-
-        messages.success(request, "Minuta actualizada correctamente.")
-        return redirect("minutario")
-
-    return render(
-        request,
-        "nuevaminuta.html",
-        {
-            "minuta": minuta,
-            "editar": True,
-        },
-    )
+    usuarios = Usuario.objects.filter(
+        Q(is_active=True) | Q(username=minuta.elaboro)
+    ).order_by('username')
+    return render(request, 'nuevaminuta.html', {
+        'minuta': minuta, 'editar': True, 'editando': True,
+        'usuarios_elaboro': usuarios,
+        'elaboro_sin_usuario': not usuarios.filter(username=minuta.elaboro).exists(),
+        'puede_eliminar_ultimo': es_ultimo_liberable(minuta),
+    })
 
 @require_login
 @require_minuta_admin
 def cancelar_minuta(request, id):
-    minuta = get_object_or_404(Minuta, id=id)
-
-    if request.method == "POST":
-        minuta.activa = False
-        minuta.motivo_cancelacion = request.POST.get("motivo_cancelacion", "").strip()
-        minuta.save()
-
-        messages.success(request, "Minuta cancelada correctamente.")
-        return redirect("minutario")
-
-    return redirect("minutario")
+    if request.method == 'POST':
+        with transaction.atomic():
+            minuta = get_object_or_404(Minuta.objects.select_for_update(), id=id)
+            minuta.activa = False
+            minuta.motivo_cancelacion = (request.POST.get('motivo_cancelacion') or '').strip()
+            minuta.save(update_fields=['activa', 'motivo_cancelacion'])
+        messages.success(request, 'Minuta cancelada correctamente.')
+    return ui_redirect_back(request, '')
 
 @require_login
 @require_minuta_admin
 def reactivar_minuta(request, id):
+    if request.method == 'POST':
+        with transaction.atomic():
+            minuta = get_object_or_404(Minuta.objects.select_for_update(), id=id)
+            minuta.activa = True
+            minuta.motivo_cancelacion = ''
+            minuta.save(update_fields=['activa', 'motivo_cancelacion'])
+        messages.success(request, 'Minuta reactivada correctamente.')
+    return ui_redirect_back(request, '')
+
+# CJE_ADMIN_FOLIOS_V1
+@require_login
+@require_minuta_admin
+def eliminar_ultima_minuta(request, id):
+    from django.core.exceptions import ValidationError
+    from django.db import DatabaseError
+    from django.http import HttpResponseNotAllowed
+    from .folio_admin import eliminar_y_liberar
+
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    if request.POST.get('confirmar_no_utilizado') != 'si':
+        messages.error(request, 'Confirma que el número no fue utilizado ni comunicado.')
+        return redirect('editar_minuta', id=id)
+    try:
+        numero = eliminar_y_liberar(
+            id, request.POST.get('folio_confirmado', ''),
+            request.session.get('uname'), request.POST.get('motivo', ''),
+        )
+    except Minuta.DoesNotExist:
+        messages.error(request, 'El registro ya no existe. No se modificó el contador.')
+        return redirect('minutario')
+    except (ValidationError, MinutaSerie.DoesNotExist) as exc:
+        texto = ' '.join(exc.messages) if isinstance(exc, ValidationError) else 'No existe el contador de ese año.'
+        messages.error(request, texto)
+        return redirect('editar_minuta', id=id)
+    except (OSError, DatabaseError):
+        import logging
+        logging.getLogger(__name__).exception('No se pudo eliminar y liberar la minuta %s', id)
+        messages.error(request, 'No se completó la operación. Revisa el registro antes de intentar nuevamente.')
+        return redirect('minutario')
+    messages.success(request, f'Se eliminó {numero}. Su número quedó disponible para la siguiente minuta de ese año.')
+    return redirect('minutario')
+
+
+# MINUTARIO_INTERFAZ_IOS_V1
+from minutario.interfaz import ui_render as render, filter_queryset as ui_filter_queryset, redirect_back as ui_redirect_back
+
+@require_login
+def detalle_minuta(request, id):
     minuta = get_object_or_404(Minuta, id=id)
-
-    if request.method == "POST":
-        minuta.activa = True
-        minuta.motivo_cancelacion = ""
-        minuta.save()
-
-        messages.success(request, "Minuta reactivada correctamente.")
-
-    return redirect("minutario")
+    return render(request, 'detalleminuta.html', {'minuta': minuta})

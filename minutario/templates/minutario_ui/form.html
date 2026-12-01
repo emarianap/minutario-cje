@@ -1,0 +1,27 @@
+{% extends 'minutario_ui/base.html' %}
+{% block title %}{% if editando %}Editar{% else %}Nuevo{% endif %} oficio · {{ ui.area }}{% endblock %}
+{% block page_class %}form-page{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ ui.back_url }}">{% include 'minutario_ui/icon.html' with name='arrow' %}Volver al minutario</a>
+<div class="page-heading"><div><h1>{% if editando %}Editar oficio{% else %}Nuevo oficio{% endif %}</h1><p class="subtitle">{{ ui.area }}{% if editando %} · <span class="fixed-folio">{{ minuta.numero_oficio }} {% include 'minutario_ui/icon.html' with name='lock' %}</span>{% endif %}</p></div></div>
+{% if editando and not minuta.activa %}<div class="notice">Este oficio está cancelado. Su número se conserva.</div>{% endif %}
+<section class="surface form-surface" aria-label="Datos del oficio">
+<form method="post" data-busy-form data-unsaved-form>{% csrf_token %}<input type="hidden" name="_return" value="{{ ui.back_url }}">
+<div class="form-grid">
+<div class="field"><label for="fecha">Fecha</label><input type="date" id="fecha" name="fecha" value="{{ ui.date_value }}" {% if not ui.can_edit_date %}readonly{% endif %} required></div>
+<div class="field"><label for="tipo">Tipo de documento <span aria-hidden="true">*</span></label><select id="tipo" name="tipo_oficio" required><option value="">Selecciona una opción</option>{% if minuta.tipo_oficio and minuta.tipo_oficio not in ui.types %}<option selected value="{{ minuta.tipo_oficio }}">{{ minuta.tipo_oficio }}</option>{% endif %}{% for tipo in ui.types %}<option value="{{ tipo }}" {% if minuta.tipo_oficio == tipo %}selected{% endif %}>{{ tipo }}</option>{% endfor %}</select></div>
+<div class="field"><label for="destinatario">Destinatario <span aria-hidden="true">*</span></label><input id="destinatario" name="enviado_a" value="{{ minuta.enviado_a|default:'' }}" maxlength="{{ ui.limits.enviado_a }}" placeholder="Nombre o área de destino" required></div>
+<div class="field"><label for="dependencia">Dependencia <span aria-hidden="true">*</span></label><input id="dependencia" name="dependencia" value="{{ minuta.dependencia|default:'' }}" maxlength="{{ ui.limits.dependencia }}" placeholder="Nombre de la dependencia" required></div>
+{% if editando %}<div class="field"><label for="elaboro">Elaboró <span aria-hidden="true">*</span></label><select id="elaboro" name="elaboro" required>{% if elaboro_sin_usuario %}<option value="{{ minuta.elaboro }}" selected>{{ minuta.elaboro }} (registro histórico)</option>{% endif %}{% for usuario in usuarios_elaboro %}<option value="{{ usuario.username }}" {% if usuario.username == minuta.elaboro %}selected{% endif %}>{{ usuario.username }}</option>{% endfor %}</select></div>{% endif %}
+<div class="field full-span"><label for="asunto">Asunto <span aria-hidden="true">*</span></label><div class="textarea-wrap"><textarea id="asunto" name="asunto" rows="5" maxlength="{{ ui.limits.asunto }}" placeholder="Escribe el asunto del oficio…" data-counter="asunto-counter" required>{{ minuta.asunto|default:'' }}</textarea><span class="character-count" id="asunto-counter" aria-hidden="true"></span></div></div>
+</div>
+<div class="form-footer">{% if not editando %}<span class="muted">Elabora: <strong>{{ request.session.uname }}</strong></span>{% else %}<span class="muted">El número de oficio se conserva.</span>{% endif %}<div class="button-row"><a class="button secondary" href="{{ ui.back_url }}">Cancelar</a><button type="submit" class="button primary" data-busy-label="Guardando…">{% if editando %}Guardar cambios{% else %}Guardar oficio{% endif %}</button></div></div>
+</form></section>
+{% if editando and ui.can_manage %}<section class="surface deletion-section" aria-labelledby="delete-title"><h2 id="delete-title">Eliminar y liberar número</h2>
+{% if puede_eliminar_ultimo %}<p>Es el último consecutivo de {{ ui.area }} para ese año. Su número quedará disponible para el siguiente oficio.</p>
+<form method="post" action="{% url ui.delete_route minuta.pk %}" data-confirm="¿Eliminar {{ minuta.numero_oficio }} y dejar su número disponible?" data-busy-form>{% csrf_token %}<input type="hidden" name="folio_confirmado" value="{{ minuta.numero_oficio }}">
+<input type="hidden" name="motivo" value="Eliminación administrativa del último consecutivo no utilizado.">
+<label class="check-field"><input type="checkbox" name="confirmar_no_utilizado" value="si" required><span>Confirmo que el número no fue utilizado ni comunicado.</span></label>
+<button class="button danger-outline" type="submit">{% include 'minutario_ui/icon.html' with name='trash' %}Eliminar y liberar número</button></form>
+{% else %}<p class="muted">Este oficio no es el último consecutivo de su área y año. Puedes cancelarlo desde el listado; su número se conserva.</p>{% endif %}</section>{% endif %}
+{% endblock %}

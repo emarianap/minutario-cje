@@ -1,0 +1,1 @@
+{% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<div class="notice {% if message.tags == 'error' %}notice-error{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}

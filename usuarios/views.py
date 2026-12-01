@@ -80,3 +80,6 @@ def usuario_eliminar(request, pk):
     # Para el GET sí queremos 404 si no existe
     usuario = get_object_or_404(Usuario, pk=pk)
     return render(request, 'confirmareliminar.html', {'usuario': usuario})
+
+# MINUTARIO_INTERFAZ_IOS_V1
+from minutario.interfaz import ui_render as render

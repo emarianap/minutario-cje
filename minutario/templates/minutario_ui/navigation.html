@@ -1,0 +1,2 @@
+{% if ui.navigation|length > 1 %}<nav class="area-switcher" aria-label="Áreas del minutario">{% for area in ui.navigation %}<a href="{{ area.url }}" {% if area.selected %}class="selected" aria-current="page"{% endif %}>{{ area.label }}</a>{% endfor %}</nav>
+{% endif %}

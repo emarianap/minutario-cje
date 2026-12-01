@@ -1,4 +1,4 @@
-﻿from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib import messages
 from usuarios.models import Usuario
@@ -49,3 +49,5 @@ def logout_view(request):
     request.session.flush()
     messages.success(request, 'Sesión cerrada correctamente.')
     return redirect('login:login')
+# MINUTARIO_INTERFAZ_IOS_V1
+from minutario.interfaz import ui_render as render
