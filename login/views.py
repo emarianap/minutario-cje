@@ -7,6 +7,11 @@ from utils import get_user_areas
 
 @ensure_csrf_cookie
 def login_view(request):
+    # Consumir avisos pendientes de operaciones; conservar solo autenticación.
+    avisos_acceso = [
+        aviso for aviso in messages.get_messages(request)
+        if 'minutario_auth' in (aviso.extra_tags or '').split()
+    ]
     if request.method == 'POST':
         username = (request.POST.get('username') or '').strip()
         password = request.POST.get('password', '')
@@ -40,14 +45,16 @@ def login_view(request):
 
             return redirect('minutario')
 
-        messages.error(request, 'Usuario o contraseña incorrectos.')
+        avisos_acceso.append(messages.storage.base.Message(messages.ERROR, 'Usuario o contraseña incorrectos.'))
 
-    return render(request, 'login.html')
+    return render(request, 'login.html', {'messages': avisos_acceso})
 
 
 def logout_view(request):
+    # Vaciar también avisos almacenados en cookie antes de cerrar la sesión.
+    list(messages.get_messages(request))
     request.session.flush()
-    messages.success(request, 'Sesión cerrada correctamente.')
+    messages.success(request, 'Sesión cerrada correctamente.', extra_tags='minutario_auth')
     return redirect('login:login')
 # MINUTARIO_INTERFAZ_IOS_V1
 from minutario.interfaz import ui_render as render
