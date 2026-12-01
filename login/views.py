@@ -31,6 +31,10 @@ def login_view(request):
             if (usuario.username or "").lower() == 'admin':
                 return redirect('usuarios:listar')
 
+            # Inicio personal de mpazos; conserva sus áreas y permisos.
+            if (usuario.username or "").lower() == 'mpazos':
+                return redirect('minutario')
+
             if 'da' in areas:
                 return redirect('minutarioDA')
 
