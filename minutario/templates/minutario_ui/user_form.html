@@ -1,3 +1,15 @@
 {% extends 'minutario_ui/base.html' %}{% block title %}{{ title }}{% endblock %}{% block page_class %}narrow-page{% endblock %}
-{% block content %}<a class="back-link" href="{% url 'usuarios:listar' %}">{% include 'minutario_ui/icon.html' with name='arrow' %}Volver a usuarios</a><div class="page-heading"><h1>{{ title }}</h1></div>
-<section class="surface form-surface"><form method="post" data-busy-form data-unsaved-form>{% csrf_token %}{{ form.non_field_errors }}<div class="field"><label for="{{ form.username.id_for_label }}">Usuario</label>{{ form.username }}{{ form.username.errors }}</div><div class="field"><label for="{{ form.password.id_for_label }}">Contraseña</label>{{ form.password }}{{ form.password.errors }}{% if form.instance.pk %}<p class="field-help">Déjala vacía para conservar la contraseña actual.</p>{% endif %}</div><label class="check-field">{{ form.is_active }}<span>Cuenta habilitada</span></label><div class="form-footer"><a class="button secondary" href="{% url 'usuarios:listar' %}">Cancelar</a><button class="button primary" type="submit" data-busy-label="Guardando…">Guardar</button></div></form></section>{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'usuarios:listar' %}">{% include 'minutario_ui/icon.html' with name='arrow' %}Volver a usuarios</a>
+<div class="page-heading"><h1>{{ title }}</h1></div>
+<section class="surface form-surface"><form method="post" data-busy-form data-unsaved-form data-user-access-form>
+{% csrf_token %}{{ form.non_field_errors }}
+<div class="field"><label for="{{ form.username.id_for_label }}">Usuario</label>{{ form.username }}{{ form.username.errors }}{% if form.instance.pk %}<p class="field-help">El nombre se conserva para mantener la identificación de sus oficios.</p>{% endif %}</div>
+<div class="field"><label for="{{ form.password.id_for_label }}">Contraseña</label>{{ form.password }}{{ form.password.errors }}{% if form.instance.pk %}<p class="field-help">Déjala vacía para conservar la contraseña actual.</p>{% endif %}</div>
+<fieldset class="access-fieldset"><legend>Minutarios permitidos</legend><p class="field-help" id="access-help">Selecciona uno o varios. Solo podrá entrar a los que marques.</p>
+<div class="access-options">{% for checkbox in form.minutarios %}<label class="access-option">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>{% endfor %}</div>{{ form.minutarios.errors }}</fieldset>
+<div class="field"><label for="{{ form.minutario_inicio.id_for_label }}">Minutario de inicio</label>{{ form.minutario_inicio }}{{ form.minutario_inicio.errors }}<p class="field-help" id="default-help" aria-live="polite">Se abrirá automáticamente al iniciar sesión.</p></div>
+<label class="check-field">{{ form.is_active }}<span>Cuenta habilitada</span></label>{{ form.is_active.errors }}
+{% if form.is_active.field.disabled %}<p class="field-help">La cuenta de administración permanece habilitada.</p>{% endif %}
+<div class="form-footer"><a class="button secondary" href="{% url 'usuarios:listar' %}">Cancelar</a><button class="button primary" type="submit" data-busy-label="Guardando…">Guardar</button></div>
+</form></section>{% endblock %}

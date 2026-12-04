@@ -12,6 +12,7 @@ from utils import require_login, require_area, require_minuta_admin
 
 
 @require_login
+@require_area('general')
 def minutario(request):
     qs = Minuta.objects.all().order_by('-fecha', '-id')
     qs = ui_filter_queryset(request, qs)
@@ -244,6 +245,7 @@ def generar_numero_oficio():
 
 
 @require_login
+@require_area('general')
 def nuevaminuta(request):
     from django.core.exceptions import ValidationError
     m = Minuta(fecha=timezone.localdate())
@@ -275,6 +277,7 @@ def nuevaminuta(request):
     return render(request, 'nuevaminuta.html', {'minuta': m, 'editando': False})
 
 @require_login
+@require_area('general')
 @require_minuta_admin
 def editar_minuta(request, id):
     from django.core.exceptions import ValidationError
@@ -325,6 +328,7 @@ def editar_minuta(request, id):
     })
 
 @require_login
+@require_area('general')
 @require_minuta_admin
 def cancelar_minuta(request, id):
     if request.method == 'POST':
@@ -337,6 +341,7 @@ def cancelar_minuta(request, id):
     return ui_redirect_back(request, '')
 
 @require_login
+@require_area('general')
 @require_minuta_admin
 def reactivar_minuta(request, id):
     if request.method == 'POST':
@@ -350,6 +355,7 @@ def reactivar_minuta(request, id):
 
 # CJE_ADMIN_FOLIOS_V1
 @require_login
+@require_area('general')
 @require_minuta_admin
 def eliminar_ultima_minuta(request, id):
     from django.core.exceptions import ValidationError
@@ -387,6 +393,7 @@ def eliminar_ultima_minuta(request, id):
 from minutario.interfaz import ui_render as render, filter_queryset as ui_filter_queryset, redirect_back as ui_redirect_back
 
 @require_login
+@require_area('general')
 def detalle_minuta(request, id):
     minuta = get_object_or_404(Minuta, id=id)
     return render(request, 'detalleminuta.html', {'minuta': minuta})

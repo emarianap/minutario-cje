@@ -1,5 +1,6 @@
 from django.db import models
 import bcrypt
+from .accesos import MINUTARIOS
 
 
 class Usuario(models.Model):
@@ -7,6 +8,8 @@ class Usuario(models.Model):
     username = models.CharField(max_length=150, unique=True, db_index=True)
     password = models.CharField(max_length=128)
     is_active = models.BooleanField(default=True)
+    minutarios = models.JSONField(null=True, blank=True, default=None)
+    minutario_inicio = models.CharField(max_length=16, choices=MINUTARIOS, blank=True, default='')
 
     class Meta:
         db_table = 'usuarios'

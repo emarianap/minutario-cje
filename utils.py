@@ -1,94 +1,93 @@
-# puedes ponerlo en cualquier utils.py de tu proyecto o en el mismo views.py del módulo dep
 from functools import wraps
-from django.shortcuts import redirect
 from django.contrib import messages
-from django.conf import settings
+from django.http import HttpResponseForbidden
+from django.shortcuts import redirect
+from usuarios.accesos import RUTAS, areas_usuario, inicio_usuario, es_administrador
 
 
 def _norm(s: str) -> str:
-    return (s or "").strip().lower()
+    return (s or '').strip().lower()
 
 
 def get_user_areas(username: str) -> set[str]:
-    """Regresa todas las áreas a las que pertenece el usuario."""
-    uname = _norm(username)
-    result = set()
-    acl = getattr(settings, "AREA_ACL", {})
-    for area, users in acl.items():
-        normalized = {_norm(u) for u in users}
-        if uname in normalized:
-            result.add(area.lower())
-    return result
+    from usuarios.models import Usuario
+    usuario = Usuario.objects.filter(username__iexact=(username or '').strip(), is_active=True).first()
+    return areas_usuario(usuario) if usuario else set()
+
+
+def usuario_sesion(request):
+    """Consultar la cuenta vigente una vez por petición; la sesión no otorga permisos."""
+    if hasattr(request, '_minutario_usuario'):
+        return request._minutario_usuario
+    from usuarios.models import Usuario
+    uid = request.session.get('uid')
+    usuario = Usuario.objects.filter(pk=uid, is_active=True).first() if uid else None
+    request._minutario_usuario = usuario
+    if not usuario:
+        if uid:
+            request.session.flush()
+            messages.error(request, 'Tu sesión ha expirado. Inicia sesión nuevamente.', extra_tags='minutario_auth')
+        return None
+    areas = [key for key in RUTAS if key in areas_usuario(usuario)]
+    for key, value in {'uname': usuario.username, 'areas': areas, 'area': inicio_usuario(usuario)}.items():
+        if request.session.get(key) != value:
+            request.session[key] = value
+    return usuario
+
+
+def _sin_acceso(request, usuario):
+    inicio = inicio_usuario(usuario)
+    if inicio:
+        messages.error(request, 'No tienes acceso a ese minutario.')
+        return redirect(RUTAS[inicio])
+    return HttpResponseForbidden('Tu cuenta no tiene minutarios asignados. Contacta a administración.')
 
 
 def require_login(view_func):
     @wraps(view_func)
     def _wrapped(request, *args, **kwargs):
-        if not request.session.get('uid'):
+        if not usuario_sesion(request):
             return redirect('login:login')
-        # Asegura 'areas' en sesión
-        if not request.session.get('areas') and request.session.get('uname'):
-            areas = list(get_user_areas(request.session['uname']))
-            request.session['areas'] = areas
-            request.session['area'] = areas[0] if areas else None
         return view_func(request, *args, **kwargs)
     return _wrapped
 
 
 def require_admin(view_func):
-    def wrapper(request, *args, **kwargs):
-        username = request.session.get('uname')
-        if username != 'admin':
-            messages.error(request, 'Acceso denegado: solo el usuario admin puede realizar esta acción.')
-            return redirect('/usuarios')
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        usuario = usuario_sesion(request)
+        if not usuario:
+            return redirect('login:login')
+        if not es_administrador(usuario):
+            return HttpResponseForbidden('Solo administración puede gestionar usuarios.')
         return view_func(request, *args, **kwargs)
-    return wrapper
+    return _wrapped
 
 
 def require_area(*allowed_areas: str, allow_admin: bool = True):
-    """
-    Restringe acceso a las áreas indicadas.
-    Uso: @require_area('da')  o  @require_area('da','ut')
-    """
-    allowed = {a.lower() for a in allowed_areas}
+    allowed = {_norm(a) for a in allowed_areas}
     def deco(view_func):
         @wraps(view_func)
         def _wrapped(request, *args, **kwargs):
-            uname = request.session.get('uname') or ""
-            if not uname:
+            usuario = usuario_sesion(request)
+            if not usuario:
                 return redirect('login:login')
-
-            if allow_admin and _norm(uname) == "admin":
+            if allow_admin and _norm(usuario.username) == 'admin':
                 return view_func(request, *args, **kwargs)
-
-            user_areas = set(request.session.get('areas') or [])
-            if not user_areas:
-                user_areas = get_user_areas(uname)
-                request.session['areas'] = list(user_areas)
-                request.session['area'] = next(iter(user_areas), None)
-
-            if user_areas & allowed:
+            if areas_usuario(usuario) & allowed:
                 return view_func(request, *args, **kwargs)
-
-            messages.error(request, "Acceso denegado.")
-            return redirect('minutario')  # o tu 403
+            return _sin_acceso(request, usuario)
         return _wrapped
     return deco
+
 
 def require_minuta_admin(view_func):
     @wraps(view_func)
     def _wrapped(request, *args, **kwargs):
-        usuario = (request.session.get("uname") or "").lower()
-
-        if usuario not in ("mpazos", "admin"):
-            messages.error(request, "No tienes permiso para realizar esta acción.")
-
-            referer = request.META.get("HTTP_REFERER")
-            if referer:
-                return redirect(referer)
-
-            return redirect("minutario")
-
+        usuario = usuario_sesion(request)
+        if not usuario:
+            return redirect('login:login')
+        if not es_administrador(usuario):
+            return HttpResponseForbidden('No tienes permiso para realizar esta acción.')
         return view_func(request, *args, **kwargs)
-
     return _wrapped

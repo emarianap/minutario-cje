@@ -134,3 +134,22 @@
     $$('button[data-original-html]').forEach(button => { button.disabled = false; button.innerHTML = button.dataset.originalHtml; delete button.dataset.originalHtml; });
   });
 })();
+
+// El inicio siempre debe corresponder a un minutario permitido.
+(() => {
+  const form = document.querySelector('[data-user-access-form]');
+  if (!form) return;
+  const select = form.querySelector('[name="minutario_inicio"]');
+  const checks = [...form.querySelectorAll('[name="minutarios"]')];
+  const help = document.getElementById('default-help');
+  const sync = () => {
+    const allowed = new Set(checks.filter(input => input.checked).map(input => input.value));
+    for (const option of select.options) option.disabled = !!option.value && !allowed.has(option.value);
+    if (select.value && !allowed.has(select.value)) {
+      select.value = '';
+      if (help) help.textContent = 'Elige el minutario de inicio entre los accesos marcados.';
+    } else if (help) help.textContent = 'Se abrirá automáticamente al iniciar sesión.';
+  };
+  checks.forEach(input => input.addEventListener('change', sync));
+  sync();
+})();
